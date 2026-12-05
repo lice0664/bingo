@@ -624,22 +624,22 @@
 
             // C. 事前預備（8詞）
             { id: 'C1', cat: 'C', catName: 'C. 事前預備', shortCat: '事前預備', text: '敬虔的心', tip: '服事的是天上至高的真神，無論做哪一項聖工，都要存著敬畏、認真的態度。' },
-            { id: 'C2', cat: 'C', catName: 'C. 事前預備', shortCat: '事前預備', text: '禱告求神', tip: '聖工不是靠自己的聰明才幹，事前務必先跪下來禱告，求神賜下智慧與能力。' },
-            { id: 'C3', cat: 'C', catName: 'C. 事前預備', shortCat: '事前預備', text: '聖工計畫', tip: '凡事預則立！事前規劃好流程、分工與時間表，能讓聖工進行得更有條理。' },
-            { id: 'C4', cat: 'C', catName: 'C. 事前預備', shortCat: '事前預備', text: '求到聖靈', tip: '聖靈是做聖工最重要的能力來源，還沒求到聖靈的同學要迫切祈求喔！' },
-            { id: 'C5', cat: 'C', catName: 'C. 事前預備', shortCat: '事前預備', text: '向前輩討教', tip: '遇到不熟悉的服事，謙卑請教有經驗的同靈或老師，能少走許多冤枉路。' },
-            { id: 'C6', cat: 'C', catName: 'C. 事前預備', shortCat: '事前預備', text: '準備器材資料', tip: '若要查經分享或帶活動，提前把講義、音響或教具檢查好，展現負責任的態度。' },
-            { id: 'C7', cat: 'C', catName: 'C. 事前預備', shortCat: '事前預備', text: '先做好靈修', tip: '自己先透過讀經、禱告親近神，生命有活水湧流，服事才會有屬靈的力量！' },
-            { id: 'C8', cat: 'C', catName: 'C. 事前預備', shortCat: '事前預備', text: '密切溝通聯繫', tip: '聖工是團隊合作，事前的聯繫確認與彼此體諒，能讓同工之間更加合一。' }
+        // 4x4 標準棋盤初始分類配比（A: 6格, B: 5格, C: 5格）
+        const BASE_CATEGORY_COUNTS = [
+            'A', 'A', 'A', 'A', 'A', 'A',
+            'B', 'B', 'B', 'B', 'B',
+            'C', 'C', 'C', 'C', 'C'
         ];
 
-        // 4x4 標準棋盤交錯分布設定（A: 6格, B: 5格, C: 5格）
-        const BOARD_TEMPLATE = [
-            'A', 'B', 'C', 'A',
-            'C', 'A', 'B', 'C',
-            'B', 'C', 'A', 'B',
-            'A', 'C', 'B', 'A'
-        ];
+        // 產生隨機洗牌後的 16 格分類配置（確保每人色塊位置皆不同）
+        function generateShuffledBoardLayout() {
+            const arr = [...BASE_CATEGORY_COUNTS];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
 
         const CATEGORY_META = {
             A: {
@@ -1232,9 +1232,9 @@
         // =====================================================================
         // 模式一：【學員賓果卡（手機端）】完整邏輯
         // =====================================================================
-        const STORAGE_KEY_STUDENT = 'tjc_jr_lesson1_bingo_student_v3';
+        const STORAGE_KEY_STUDENT = 'tjc_jr_lesson1_bingo_student_v4';
 
-        let studentCells = BOARD_TEMPLATE.map((cat, idx) => ({
+        let studentCells = generateShuffledBoardLayout().map((cat, idx) => ({
             index: idx,
             cat: cat,
             text: '',
@@ -1263,7 +1263,7 @@
                     if (parsed && Array.isArray(parsed.cells) && parsed.cells.length === 16) {
                         studentCells = parsed.cells.map((c, idx) => ({
                             index: idx,
-                            cat: BOARD_TEMPLATE[idx],
+                            cat: ['A', 'B', 'C'].includes(c.cat) ? c.cat : BASE_CATEGORY_COUNTS[idx],
                             text: typeof c.text === 'string' ? c.text : '',
                             stamped: Boolean(c.stamped)
                         }));
@@ -1550,10 +1550,10 @@
 
         function confirmClearBoard() {
             openConfirmDialog(
-                '清空全部 16 格重填？',
-                '確定要清除目前所有格子裡的文字與印章，重新空白填寫嗎？',
+                '清空全部 16 格並重新洗牌版面？',
+                '確定要清除目前所有格子裡的文字與印章，並重新隨機分配 A / B / C 格子位置嗎？',
                 () => {
-                    studentCells = BOARD_TEMPLATE.map((cat, idx) => ({
+                    studentCells = generateShuffledBoardLayout().map((cat, idx) => ({
                         index: idx,
                         cat: cat,
                         text: '',
