@@ -117,12 +117,16 @@
                     </div>
                     <div>
                         <span class="text-[11px] sm:text-xs text-goldaccent-200 font-bold tracking-wider block">真耶穌教會國中班 · 第1學年第2季共習課</span>
-                        <h1 class="text-base sm:text-xl font-serif-title font-black tracking-wide">第1課：聖工的預備｜線上互動賓果</h1>
+                        <h1 class="text-base sm:text-xl font-serif-title font-black tracking-wide leading-tight">第1課：聖工的預備｜線上互動賓果</h1>
                     </div>
                 </div>
 
-                <!-- 右側工具按鈕：主題經文彈窗按鈕 & 音效開關 -->
-                <div class="flex items-center gap-2">
+                <!-- 右側工具按鈕：QR Code 分享按鈕、主題經文彈窗按鈕 & 音效開關 -->
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    <button type="button" onclick="openQrModal()" class="px-3 py-1.5 rounded-xl bg-goldaccent-500 hover:bg-goldaccent-600 text-white text-xs sm:text-sm font-black transition flex items-center gap-1.5 border border-goldaccent-200 shadow-sm">
+                        <i class="fa-solid fa-qrcode"></i>
+                        <span>QR Code</span>
+                    </button>
                     <button type="button" onclick="openScriptureModal()" class="px-3 py-1.5 rounded-xl bg-academy-light hover:bg-goldaccent-500 text-white text-xs sm:text-sm font-bold transition flex items-center gap-1.5 border border-white/20">
                         <i class="fa-solid fa-book-bible text-goldaccent-200"></i>
                         <span>主題經文</span>
@@ -148,330 +152,305 @@
     </header>
 
     <!-- =====================================================================
-         主要內容區域
+         主要內容區：雙模式切換容器
          ===================================================================== -->
-    <main class="flex-grow max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-7">
+    <main class="flex-grow max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
 
         <!-- =================================================================
-             模式一：【學員賓果卡（手機端）】
+             模式一：學員賓果卡（手機端）
              ================================================================= -->
-        <section id="view-student" class="max-w-xl mx-auto space-y-4">
-            
-            <!-- 階段狀態指示與快捷工具列 -->
-            <div class="bg-white border border-cream-300 rounded-2xl p-4 shadow-sm space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <!-- 階段徽章 -->
-                    <div class="flex items-center gap-2.5">
-                        <span id="phaseStepIcon" class="w-7 h-7 rounded-full bg-goldaccent-500 text-white font-black text-xs flex items-center justify-center shrink-0">1</span>
-                        <div>
-                            <h2 id="phaseTitleText" class="font-serif-title font-bold text-academy-navy text-sm sm:text-base">階段一：填寫專屬賓果盤</h2>
-                            <p id="phaseSubText" class="text-[11px] sm:text-xs text-slate-500">已填寫 <strong id="filledCountText" class="text-academy-navy">0</strong> / 16 格（點擊格子可打字或選詞）</p>
-                        </div>
-                    </div>
-
-                    <!-- 右側操作按鈕組（階段一顯示） -->
-                    <div id="editPhaseTools" class="flex items-center gap-1.5">
-                        <button type="button" onclick="handleAutoRandomFill()" class="px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs border border-blue-200 flex items-center gap-1 transition">
-                            <i class="fa-solid fa-wand-magic-sparkles"></i>
-                            <span>一鍵隨機填入</span>
-                        </button>
-                        <button type="button" onclick="confirmClearBoard()" class="px-2.5 py-1.5 rounded-xl bg-cream-100 hover:bg-cream-200 text-slate-700 font-bold text-xs border border-cream-300 flex items-center gap-1 transition">
-                            <i class="fa-solid fa-eraser"></i>
-                            <span>清空重填</span>
-                        </button>
+        <section id="studentModeSection" class="max-w-2xl mx-auto space-y-4">
+            <!-- 階段狀態列 -->
+            <div class="bg-white border-2 border-cream-300 rounded-2xl p-3.5 sm:p-4 shadow-xs flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <span id="phaseStepIcon" class="w-7 h-7 rounded-full bg-goldaccent-500 text-white font-black text-xs flex items-center justify-center shrink-0">1</span>
+                    <div>
+                        <h2 id="phaseTitleText" class="font-serif-title font-bold text-sm sm:text-base text-academy-navy">階段一：填寫專屬賓果盤</h2>
+                        <p id="phaseSubText" class="text-xs text-slate-500">已填寫 <strong>0</strong> / 16 格（點擊格子可打字或選詞）</p>
                     </div>
                 </div>
 
-                <!-- 對獎模式專屬狀態列（階段二顯示） -->
-                <div id="playModeStatsBar" class="hidden pt-3 border-t border-cream-200 flex flex-wrap items-center justify-between gap-3">
-                    <div class="flex items-center gap-3">
-                        <div class="bg-academy-navy text-white px-3.5 py-1.5 rounded-xl text-center">
-                            <span class="text-[10px] font-bold block text-goldaccent-200">目前連線數</span>
-                            <span id="lineCountDisplay" class="text-xl font-black">0</span>
-                            <span class="text-xs font-bold">條</span>
-                        </div>
-                        <div>
-                            <label class="text-[11px] font-bold text-slate-500 block mb-0.5">過關目標線數：</label>
-                            <div class="inline-flex rounded-lg bg-cream-100 p-0.5 border border-cream-300">
-                                <button type="button" onclick="setTargetLines(1)" class="target-btn px-2.5 py-0.5 rounded-md text-xs font-bold text-slate-700 transition" data-lines="1">1 條</button>
-                                <button type="button" onclick="setTargetLines(2)" class="target-btn px-2.5 py-0.5 rounded-md text-xs font-bold bg-academy-navy text-white transition" data-lines="2">2 條</button>
-                                <button type="button" onclick="setTargetLines(3)" class="target-btn px-2.5 py-0.5 rounded-md text-xs font-bold text-slate-700 transition" data-lines="3">3 條</button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <button type="button" onclick="unlockToEditMode()" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-xs border border-amber-300 flex items-center gap-1 transition">
-                        <i class="fa-solid fa-unlock"></i>
-                        <span>返回修改格子</span>
+                <!-- 階段一工具按鈕 -->
+                <div id="editPhaseTools" class="flex items-center gap-1.5">
+                    <button type="button" onclick="handleAutoRandomFill()" class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold transition flex items-center gap-1">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>一鍵隨機填入</span>
+                    </button>
+                    <button type="button" onclick="confirmClearBoard()" class="px-3 py-1.5 rounded-xl bg-cream-100 hover:bg-cream-200 text-slate-700 border border-cream-300 text-xs font-bold transition flex items-center gap-1">
+                        <i class="fa-solid fa-eraser"></i>
+                        <span>清空重填</span>
                     </button>
                 </div>
-            </div>
 
-            <!-- 三大主題色系圖例 -->
-            <div class="flex flex-wrap items-center justify-center gap-2 text-xs font-bold">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#EFF6FF] text-[#1D4ED8] border border-[#93C5FD]">
-                    <span class="w-2.5 h-2.5 rounded-full bg-[#1D4ED8]"></span> A. 可做的聖工 (6格)
-                </span>
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#ECFDF5] text-[#047857] border border-[#6EE7B7]">
-                    <span class="w-2.5 h-2.5 rounded-full bg-[#047857]"></span> B. 參與的動機 (5格)
-                </span>
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FFFBEB] text-[#B45309] border border-[#FCD34D]">
-                    <span class="w-2.5 h-2.5 rounded-full bg-[#B45309]"></span> C. 事前預備 (5格)
-                </span>
-            </div>
-
-            <!-- 4x4 賓果盤面網格（標準棋盤交錯分布） -->
-            <div class="bg-cream-200/80 p-2.5 sm:p-4 rounded-3xl border-2 border-cream-300 shadow-inner">
-                <div id="bingoGrid" class="grid grid-cols-4 gap-2 sm:gap-3 aspect-square">
-                    <!-- 由 JS 動態渲染 16 個格子 -->
+                <!-- 階段二連線統計列 -->
+                <div id="playModeStatsBar" class="hidden flex items-center gap-2 bg-cream-100 px-3 py-1.5 rounded-xl border border-cream-300">
+                    <span class="text-xs font-bold text-academy-navy">目前連線：<strong id="lineCountDisplay" class="text-lg text-goldaccent-600 font-black">0</strong> 條</span>
+                    <div class="h-4 w-px bg-cream-300"></div>
+                    <div class="flex items-center gap-1">
+                        <span class="text-[11px] text-slate-500 font-bold">目標：</span>
+                        <button type="button" onclick="setTargetLines(1)" data-lines="1" class="target-btn px-2.5 py-0.5 rounded-md text-xs font-bold text-slate-700 transition">1線</button>
+                        <button type="button" onclick="setTargetLines(2)" data-lines="2" class="target-btn px-2.5 py-0.5 rounded-md text-xs font-bold bg-academy-navy text-white transition">2線</button>
+                        <button type="button" onclick="setTargetLines(3)" data-lines="3" class="target-btn px-2.5 py-0.5 rounded-md text-xs font-bold text-slate-700 transition">3線</button>
+                    </div>
                 </div>
             </div>
 
-            <!-- 主要階段切換行動按鈕（階段一顯示） -->
-            <div id="lockActionContainer">
-                <button type="button" onclick="lockAndStartGame()" id="btnLockStart" class="w-full py-3.5 sm:py-4 rounded-2xl bg-academy-navy hover:bg-academy-light text-white font-black text-base sm:text-lg shadow-lg transition flex items-center justify-center gap-2 border-b-4 border-academy-dark">
+            <!-- 三大主題色塊圖例 -->
+            <div class="flex flex-wrap items-center justify-center gap-2 text-xs font-bold">
+                <span class="px-2.5 py-1 rounded-full bg-[#EFF6FF] border border-[#93C5FD] text-[#1D4ED8]">● A. 可做的聖工 (6格)</span>
+                <span class="px-2.5 py-1 rounded-full bg-[#ECFDF5] border border-[#6EE7B7] text-[#047857]">● B. 參與的動機 (5格)</span>
+                <span class="px-2.5 py-1 rounded-full bg-[#FFFBEB] border border-[#FCD34D] text-[#B45309]">● C. 事前預備 (5格)</span>
+            </div>
+
+            <!-- 4x4 賓果棋盤主體 -->
+            <div class="bg-cream-200/80 border-2 border-cream-300 rounded-3xl p-2.5 sm:p-4 shadow-inner">
+                <div id="bingoGrid" class="grid grid-cols-4 gap-2 sm:gap-3 aspect-square">
+                    <!-- 由 JavaScript 動態渲染 16 格賓果按鈕 -->
+                </div>
+            </div>
+
+            <!-- 階段一底部確認按鈕 -->
+            <div id="lockActionContainer" class="pt-1">
+                <button type="button" onclick="lockAndStartGame()" class="w-full py-3.5 rounded-2xl bg-academy-navy hover:bg-academy-light text-white font-bold text-base shadow-lg transition flex items-center justify-center gap-2">
                     <i class="fa-solid fa-lock"></i>
                     <span>鎖定賓果盤，開始連線！</span>
                 </button>
             </div>
 
-            <!-- 對獎模式底部小工具（階段二顯示） -->
-            <div id="playFooterTools" class="hidden flex justify-between items-center text-xs text-slate-500 px-1">
-                <span><i class="fa-solid fa-circle-info text-academy-navy mr-1"></i> 聽到老師抽中或認證你的答案時，點擊格子蓋章</span>
-                <button type="button" onclick="clearAllStamps()" class="underline hover:text-academy-navy font-bold">清除印章</button>
-            </div>
+            <!-- 階段二底部操作列與課後省察折疊區 -->
+            <div id="playFooterTools" class="hidden space-y-3">
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" onclick="unlockToEditMode()" class="py-2.5 px-3 rounded-xl bg-white hover:bg-cream-100 text-academy-navy border border-cream-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                        <span>返回修改格子</span>
+                    </button>
+                    <button type="button" onclick="clearAllStamps()" class="py-2.5 px-3 rounded-xl bg-white hover:bg-cream-100 text-slate-700 border border-cream-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span>清除全部印章</span>
+                    </button>
+                </div>
 
-            <!-- 課後省察小幫手（折疊區） -->
-            <div class="bg-white border border-cream-300 rounded-2xl overflow-hidden shadow-sm">
-                <button type="button" onclick="toggleReflectionPanel()" class="w-full p-4 text-left flex items-center justify-between bg-cream-100/70 hover:bg-cream-100 transition">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
-                            <i class="fa-solid fa-seedling"></i>
-                        </div>
-                        <div>
-                            <h3 class="font-serif-title font-bold text-academy-navy text-sm sm:text-base">課後省察：檢視尚未圈選的格子</h3>
-                            <p class="text-xs text-slate-500">看看還有哪些服事、動機或預備是平時容易忽略的？</p>
-                        </div>
-                    </div>
-                    <i id="reflectionChevron" class="fa-solid fa-chevron-down text-academy-navy transition-transform"></i>
-                </button>
-                <div id="reflectionContent" class="hidden p-4 sm:p-5 border-t border-cream-200 space-y-3">
-                    <div id="unmarkedListContainer" class="flex flex-wrap gap-1.5">
-                        <!-- 動態列出未圈選格子 -->
-                    </div>
-                    <div class="bg-cream-50 p-3.5 rounded-xl border border-cream-200 text-xs sm:text-sm text-slate-700 leading-relaxed space-y-1">
-                        <p class="font-bold text-academy-navy"><i class="fa-solid fa-lightbulb text-goldaccent-500 mr-1"></i> 默想與反思引導：</p>
-                        <p>1. 這些還沒被圈到的項目中，哪一項是你最想從<strong>現在開始操練預備</strong>的？</p>
-                        <p>2. 面對聖工中的困難時，記得找教員或屬靈同伴討論，更要放在禱告中求神帶領！</p>
+                <!-- 課後省察引導折疊卡片 -->
+                <div class="bg-white border border-cream-300 rounded-2xl overflow-hidden shadow-2xs">
+                    <button type="button" onclick="toggleReflectionPanel()" class="w-full px-4 py-3 flex items-center justify-between text-left bg-cream-100/70 hover:bg-cream-100 transition">
+                        <span class="font-bold text-xs sm:text-sm text-academy-navy flex items-center gap-1.5">
+                            <i class="fa-solid fa-seedling text-emerald-600"></i> 課後省察：檢視尚未圈到的服事與預備
+                        </span>
+                        <i id="reflectionChevron" class="fa-solid fa-chevron-down text-xs text-slate-500 transition-transform"></i>
+                    </button>
+                    <div id="reflectionContent" class="hidden p-4 space-y-2.5 border-t border-cream-200">
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            看看下面這些還沒被抽到的格子，是不是我們平時在教會服事最容易忽略的動機或準備工作呢？
+                        </p>
+                        <div id="unmarkedListContainer" class="flex flex-wrap gap-1.5"></div>
                     </div>
                 </div>
             </div>
         </section>
 
-
         <!-- =================================================================
-             模式二：【教員抽籤機（大螢幕投影端）】
+             模式二：教員抽籤機（大螢幕投影端）
              ================================================================= -->
-        <section id="view-teacher" class="hidden space-y-6">
-            
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                
-                <!-- 左欄（7欄寬）：三回合摩西搶答 + 大型抽籤卡片 -->
-                <div class="lg:col-span-7 space-y-6">
-                    
-                    <!-- 1. 三回合崇拜課《摩西》搶答題卡 -->
-                    <div class="bg-white border-2 border-academy-navy/15 rounded-3xl p-5 sm:p-6 shadow-md">
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                            <div class="flex items-center gap-2">
-                                <span class="px-2.5 py-1 rounded-lg bg-academy-navy text-goldaccent-200 text-xs font-bold">搶答奪抽籤權</span>
-                                <h2 class="font-serif-title font-bold text-lg sm:text-xl text-academy-navy">崇拜課《摩西》搶答題卡</h2>
-                            </div>
-                            <div class="flex gap-1.5">
-                                <button type="button" onclick="selectQuizRound(1)" class="round-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-academy-navy text-white transition" data-round="1">第1回合</button>
-                                <button type="button" onclick="selectQuizRound(2)" class="round-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-cream-100 text-academy-navy hover:bg-cream-200 transition" data-round="2">第2回合</button>
-                                <button type="button" onclick="selectQuizRound(3)" class="round-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-cream-100 text-academy-navy hover:bg-cream-200 transition" data-round="3">第3回合</button>
-                            </div>
-                        </div>
-
-                        <div class="bg-cream-100 border border-cream-300 rounded-2xl p-5 text-center space-y-4">
-                            <p id="quizQuestionText" class="text-xl sm:text-2xl md:text-3xl font-serif-title font-black text-academy-navy leading-snug">
-                                第1回合：「摩西」名字的意思是什麼？
-                            </p>
-                            
-                            <div id="quizAnswerBox" class="hidden bg-emerald-700 text-white rounded-xl p-3.5 text-lg sm:text-xl font-bold shadow-inner">
-                                <i class="fa-solid fa-circle-check mr-1.5 text-goldaccent-200"></i>
-                                <span id="quizAnswerText">解答：因我把他從水裡拉出來（出二10）</span>
-                            </div>
-
-                            <div class="pt-1">
-                                <button type="button" onclick="toggleQuizAnswer()" id="revealQuizBtn" class="px-5 py-2 rounded-xl bg-goldaccent-500 hover:bg-goldaccent-600 text-white font-bold text-sm shadow transition inline-flex items-center gap-2">
-                                    <i id="revealQuizIcon" class="fa-solid fa-eye"></i>
-                                    <span id="revealQuizText">顯示解答</span>
-                                </button>
-                            </div>
+        <section id="teacherModeSection" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- 左側（7欄）：崇拜課摩西搶答卡 ＋ 大螢幕抽籤機 ＋ 現場加籤入筒 -->
+            <div class="lg:col-span-7 space-y-4">
+                <!-- 崇拜課《摩西》三回合搶答題卡 -->
+                <div class="bg-white border-2 border-cream-300 rounded-2xl p-4 sm:p-5 shadow-xs space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-black text-goldaccent-600 flex items-center gap-1.5">
+                            <i class="fa-solid fa-bolt"></i> 崇拜課複習搶答（決定優先抽籤權）
+                        </span>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="selectQuizRound(1)" data-round="1" class="round-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-academy-navy text-white transition">第1回合</button>
+                            <button type="button" onclick="selectQuizRound(2)" data-round="2" class="round-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-cream-100 text-academy-navy hover:bg-cream-200 transition">第2回合</button>
+                            <button type="button" onclick="selectQuizRound(3)" data-round="3" class="round-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-cream-100 text-academy-navy hover:bg-cream-200 transition">第3回合</button>
                         </div>
                     </div>
 
-                    <!-- 2. 大型「抽取聖工關鍵詞」抽籤卡片 -->
-                    <div class="bg-gradient-to-br from-academy-navy to-academy-dark text-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-goldaccent-500/40 relative overflow-hidden">
-                        <!-- 抽籤類別篩選與重置按鈕 -->
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-5 relative z-10">
-                            <div class="flex flex-wrap items-center gap-1.5">
-                                <span class="text-xs font-bold text-goldaccent-200 mr-1">
-                                    <i class="fa-solid fa-filter mr-1"></i>篩選：
-                                </span>
-                                <button type="button" onclick="setDrawFilter('ALL')" class="draw-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-goldaccent-500 text-white" data-cat="ALL">全部 (<span id="filterTotalCount">26</span>)</button>
-                                <button type="button" onclick="setDrawFilter('A')" class="draw-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-white/10 hover:bg-white/20 text-cream-100" data-cat="A">A. 聖工</button>
-                                <button type="button" onclick="setDrawFilter('B')" class="draw-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-white/10 hover:bg-white/20 text-cream-100" data-cat="B">B. 動機</button>
-                                <button type="button" onclick="setDrawFilter('C')" class="draw-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-white/10 hover:bg-white/20 text-cream-100" data-cat="C">C. 預備</button>
-                            </div>
-                            <button type="button" onclick="confirmResetTeacherBoard()" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-red-500/80 text-cream-100 hover:text-white text-xs font-bold border border-white/20 transition flex items-center gap-1">
-                                <i class="fa-solid fa-rotate-left"></i>
-                                <span>重置籤筒</span>
-                            </button>
-                        </div>
+                    <div class="bg-cream-50 border border-cream-200 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <p id="quizQuestionText" class="font-serif-title font-bold text-sm sm:text-base text-academy-navy">第1回合：「摩西」名字的意思是什麼？</p>
+                        <button type="button" onclick="toggleQuizAnswer()" class="px-3 py-1.5 rounded-lg bg-goldaccent-100 hover:bg-goldaccent-200 text-goldaccent-600 font-bold text-xs shrink-0 flex items-center justify-center gap-1.5 transition">
+                            <i id="revealQuizIcon" class="fa-solid fa-eye"></i>
+                            <span id="revealQuizText">顯示解答</span>
+                        </button>
+                    </div>
 
-                        <!-- 超大字體關鍵詞展示框 -->
-                        <div class="bg-cream-50 text-academy-navy rounded-2xl p-6 sm:p-8 text-center min-h-[210px] flex flex-col items-center justify-center shadow-inner relative z-10 border-4 border-goldaccent-500/30">
-                            <div class="flex flex-wrap items-center justify-center gap-2 mb-3">
-                                <div id="drawnCategoryBadge" class="inline-block px-4 py-1 rounded-full bg-cream-200 text-academy-navy text-xs sm:text-sm font-bold">
-                                    準備開始抽籤
-                                </div>
-                                <span id="drawnCustomTag" class="hidden px-2.5 py-1 rounded-full bg-purple-600 text-white text-xs font-black">
-                                    <i class="fa-solid fa-star mr-1"></i>現場新增
-                                </span>
-                            </div>
-                            <div id="drawnWordDisplay" class="text-3xl sm:text-5xl md:text-6xl font-serif-title font-black tracking-wide text-academy-navy my-2">
-                                請點擊下方按鈕抽籤
-                            </div>
-                            <div id="drawnOrderTag" class="text-xs font-bold text-slate-400 mt-1">
-                                尚未抽出任何關鍵詞
-                            </div>
-                        </div>
-
-                        <!-- 教員引導小提醒 -->
-                        <div class="mt-4 bg-academy-dark/90 border border-goldaccent-500/40 rounded-2xl p-4 text-sm text-cream-100 relative z-10">
-                            <div class="flex items-start gap-2.5">
-                                <i class="fa-solid fa-chalkboard-user text-goldaccent-400 text-lg mt-0.5"></i>
-                                <div>
-                                    <span class="font-bold text-goldaccent-200 block text-xs mb-0.5">教員引導小提醒：</span>
-                                    <p id="teacherTipText" class="leading-relaxed text-xs sm:text-sm">
-                                        若學員自填了「講道領會」等較進階聖工，教員可先肯定學員的志向，並引導從目前能做的「查經分享」或基本預備開始操練！
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- 抽取大按鈕 -->
-                        <div class="mt-5 relative z-10">
-                            <button type="button" onclick="drawNextWord()" id="drawActionBtn" class="w-full py-4 sm:py-5 rounded-2xl bg-goldaccent-500 hover:bg-goldaccent-600 active:scale-[0.99] text-white font-black text-xl sm:text-2xl shadow-lg transition flex items-center justify-center gap-3 border-b-4 border-goldaccent-600">
-                                <span class="text-2xl sm:text-3xl">🎲</span>
-                                <span>隨機抽聖工籤</span>
-                            </button>
-                        </div>
-
-                        <!-- ＋ 現場加籤入筒區塊 -->
-                        <div class="mt-5 pt-5 border-t border-white/15 relative z-10 space-y-2.5">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs sm:text-sm font-bold text-goldaccent-200 flex items-center gap-1.5">
-                                    <i class="fa-solid fa-plus-circle"></i> ＋ 現場加籤入筒（收集學員現場發表的答案）
-                                </span>
-                                <span class="text-[11px] text-cream-200/80 hidden sm:inline">加入後立即混入待抽池</span>
-                            </div>
-                            <div class="flex flex-col sm:flex-row gap-2">
-                                <select id="customPoolCatSelect" class="px-3 py-2.5 rounded-xl bg-academy-dark text-cream-50 border border-white/25 text-xs sm:text-sm font-bold focus:outline-none focus:border-goldaccent-400">
-                                    <option value="A">A. 可做的聖工</option>
-                                    <option value="B">B. 參與的動機</option>
-                                    <option value="C">C. 事前預備</option>
-                                </select>
-                                <input type="text" id="customPoolWordInput" maxlength="14" placeholder="輸入學員回答（例：音控操作）..." class="flex-grow px-3.5 py-2.5 rounded-xl bg-white text-academy-navy text-sm font-bold placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-goldaccent-400">
-                                <button type="button" onclick="addCustomWordToPool()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shrink-0 shadow transition flex items-center justify-center gap-1.5">
-                                    <i class="fa-solid fa-plus"></i>
-                                    <span>加入籤筒</span>
-                                </button>
-                            </div>
-                        </div>
+                    <div id="quizAnswerBox" class="hidden bg-emerald-50 border border-emerald-200 text-emerald-800 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold">
+                        <span id="quizAnswerText">解答：因我把他從水裡拉出來（出二10）</span>
                     </div>
                 </div>
 
-                <!-- 右欄（5欄寬）：聖工籤筒核對總表（預設26詞＋現場新增） -->
-                <div class="lg:col-span-5 bg-white border border-cream-300 rounded-3xl p-5 sm:p-6 shadow-md space-y-5">
-                    <div class="flex flex-wrap items-start justify-between gap-2 border-b border-cream-200 pb-3">
-                        <div>
-                            <h3 class="font-serif-title font-bold text-lg text-academy-navy">聖工籤筒核對總表（共 <span id="totalPoolCount">26</span> 詞）</h3>
-                            <p class="text-xs text-slate-500">已抽出：<strong id="drawnProgressCount" class="text-academy-navy">0</strong> / <span id="totalPoolCountSub">26</span>（點擊詞彙可手動標記）</p>
-                        </div>
+                <!-- 大螢幕隨機抽籤主舞台 -->
+                <div class="bg-academy-navy text-white rounded-3xl p-5 sm:p-7 shadow-xl border-4 border-goldaccent-500 space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-goldaccent-200">
+                            抽籤範圍篩選（總題庫 <span id="filterTotalCount">26</span> 項）：
+                        </span>
                         <div class="flex flex-wrap gap-1.5">
-                            <button type="button" onclick="confirmClearCustomWords()" id="btnClearCustomWords" class="hidden px-2.5 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 font-bold text-xs border border-purple-200 transition flex items-center gap-1">
-                                <i class="fa-solid fa-trash-can"></i>
-                                <span>清除自訂籤</span>
-                            </button>
-                            <button type="button" onclick="confirmResetTeacherBoard()" class="px-2.5 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 font-bold text-xs border border-red-200 transition flex items-center gap-1">
-                                <i class="fa-solid fa-rotate-left"></i>
-                                <span>重置進度</span>
-                            </button>
+                            <button type="button" onclick="setDrawFilter('ALL')" data-cat="ALL" class="draw-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-goldaccent-500 text-white">全部混合</button>
+                            <button type="button" onclick="setDrawFilter('A')" data-cat="A" class="draw-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-white/10 hover:bg-white/20 text-cream-100">A. 聖工項目</button>
+                            <button type="button" onclick="setDrawFilter('B')" data-cat="B" class="draw-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-white/10 hover:bg-white/20 text-cream-100">B. 參與動機</button>
+                            <button type="button" onclick="setDrawFilter('C')" data-cat="C" class="draw-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-white/10 hover:bg-white/20 text-cream-100">C. 事前預備</button>
+                        </div>
+                    </div>
+
+                    <!-- 抽出結果大字展示框 -->
+                    <div class="bg-cream-50 text-academy-navy rounded-2xl p-6 sm:p-8 text-center shadow-inner space-y-3 min-h-[190px] flex flex-col items-center justify-center">
+                        <div class="flex items-center justify-center gap-2">
+                            <span id="drawnCategoryBadge" class="inline-block px-4 py-1 rounded-full bg-cream-200 text-academy-navy text-xs sm:text-sm font-bold">準備開始抽籤</span>
+                            <span id="drawnCustomTag" class="hidden inline-block px-2.5 py-1 rounded-full bg-purple-600 text-white text-xs font-black">現場新增</span>
+                        </div>
+                        <div id="drawnWordDisplay" class="text-3xl sm:text-5xl font-serif-title font-black tracking-wide py-1">請點擊下方按鈕抽籤</div>
+                        <p id="drawnOrderTag" class="text-xs font-bold text-slate-500">尚未抽出任何關鍵詞</p>
+                    </div>
+
+                    <!-- 教員引導小提醒框 -->
+                    <div class="bg-academy-dark/80 border border-white/15 rounded-2xl p-4 text-xs sm:text-sm text-cream-100 flex items-start gap-2.5">
+                        <i class="fa-solid fa-lightbulb text-goldaccent-200 text-base mt-0.5 shrink-0"></i>
+                        <div>
+                            <strong class="text-goldaccent-200 block mb-0.5">教員課堂引導小提醒：</strong>
+                            <p id="teacherTipText" class="leading-relaxed text-cream-200">若學員自填了「講道領會」等較進階聖工，教員可先肯定學員的志向，並引導從目前能做的「查經分享」或基本預備開始操練！</p>
+                        </div>
+                    </div>
+
+                    <!-- 抽籤與重置按鈕列 -->
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <button type="button" id="drawActionBtn" onclick="drawNextWord()" class="flex-grow py-4 px-6 rounded-2xl bg-goldaccent-500 hover:bg-goldaccent-600 text-white font-black text-lg sm:text-xl shadow-lg transition flex items-center justify-center gap-2.5">
+                            <i class="fa-solid fa-shuffle"></i>
+                            <span>隨機抽聖工籤</span>
+                        </button>
+                        <button type="button" onclick="confirmResetTeacherBoard()" class="py-3.5 px-4 rounded-2xl bg-white/10 hover:bg-white/20 text-cream-100 font-bold text-xs sm:text-sm border border-white/20 flex items-center justify-center gap-1.5 transition shrink-0">
+                            <i class="fa-solid fa-rotate-right"></i>
+                            <span>重置籤筒</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 現場加籤入筒區 -->
+                <div class="bg-white border-2 border-purple-200 rounded-2xl p-4 shadow-xs space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-black text-purple-800 flex items-center gap-1.5">
+                            <i class="fa-solid fa-plus-circle"></i> 現場加籤入筒（收集學員手寫的特別答案一起抽）
+                        </span>
+                        <button type="button" id="btnClearCustomWords" onclick="confirmClearCustomWords()" class="hidden text-[11px] font-bold text-red-600 hover:underline">清除自訂籤</button>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <select id="customPoolCatSelect" class="px-3 py-2 rounded-xl border border-cream-300 bg-cream-50 text-xs font-bold text-academy-navy focus:outline-none">
+                            <option value="A">A. 可做的聖工</option>
+                            <option value="B">B. 參與的動機</option>
+                            <option value="C">C. 事前預備</option>
+                        </select>
+                        <input type="text" id="customPoolWordInput" maxlength="12" placeholder="輸入學員回答的新詞彙（例如：音控服事）..." class="flex-grow px-3 py-2 rounded-xl border border-cream-300 text-xs sm:text-sm font-bold text-academy-navy focus:outline-none focus:border-purple-600">
+                        <button type="button" onclick="addCustomWordToPool()" class="px-4 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs sm:text-sm shrink-0 transition">
+                            加入籤筒
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右側（5欄）：聖工籤筒核對總表 -->
+            <div class="lg:col-span-5 bg-white border-2 border-cream-300 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col justify-between space-y-4">
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between border-b border-cream-200 pb-3">
+                        <div>
+                            <h3 class="font-serif-title font-bold text-base sm:text-lg text-academy-navy">聖工籤筒核對總表</h3>
+                            <p class="text-[11px] text-slate-500">點擊任一詞彙可直接手動標記（方便認定學員同義詞）</p>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-xs font-black px-2.5 py-1 rounded-full bg-academy-navy text-goldaccent-200">
+                                已出 <span id="drawnProgressCount">0</span> / <span id="totalPoolCount">26</span>
+                            </span>
                         </div>
                     </div>
 
                     <!-- 分類 A 清單 -->
-                    <div>
-                        <h4 class="text-xs font-black text-[#1D4ED8] bg-[#EFF6FF] border border-[#93C5FD] px-3 py-1.5 rounded-lg mb-2 flex justify-between">
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between text-xs font-black text-[#1D4ED8]">
                             <span>A. 可做的聖工</span>
                             <span id="count-cat-A">0/10</span>
-                        </h4>
-                        <div id="checklist-A" class="grid grid-cols-2 gap-1.5 text-xs sm:text-sm"></div>
+                        </div>
+                        <div id="checklist-A" class="grid grid-cols-2 gap-1.5 text-xs"></div>
                     </div>
 
                     <!-- 分類 B 清單 -->
-                    <div>
-                        <h4 class="text-xs font-black text-[#047857] bg-[#ECFDF5] border border-[#6EE7B7] px-3 py-1.5 rounded-lg mb-2 flex justify-between">
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between text-xs font-black text-[#047857]">
                             <span>B. 參與的動機</span>
                             <span id="count-cat-B">0/8</span>
-                        </h4>
-                        <div id="checklist-B" class="grid grid-cols-2 gap-1.5 text-xs sm:text-sm"></div>
+                        </div>
+                        <div id="checklist-B" class="grid grid-cols-2 gap-1.5 text-xs"></div>
                     </div>
 
                     <!-- 分類 C 清單 -->
-                    <div>
-                        <h4 class="text-xs font-black text-[#B45309] bg-[#FFFBEB] border border-[#FCD34D] px-3 py-1.5 rounded-lg mb-2 flex justify-between">
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between text-xs font-black text-[#B45309]">
                             <span>C. 事前預備</span>
                             <span id="count-cat-C">0/8</span>
-                        </h4>
-                        <div id="checklist-C" class="grid grid-cols-2 gap-1.5 text-xs sm:text-sm"></div>
+                        </div>
+                        <div id="checklist-C" class="grid grid-cols-2 gap-1.5 text-xs"></div>
                     </div>
                 </div>
 
-            </div>
-
-            <!-- 教員課後反思與金句引導區 -->
-            <div class="bg-white border border-cream-300 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
-                <div class="flex items-center gap-2.5 border-b border-cream-200 pb-3">
-                    <div class="w-9 h-9 rounded-xl bg-academy-navy text-goldaccent-200 flex items-center justify-center shrink-0">
-                        <i class="fa-solid fa-hands-praying"></i>
-                    </div>
-                    <div>
-                        <h3 class="font-serif-title font-bold text-base sm:text-lg text-academy-navy">活動回顧與悟性禱告引導（教案總結）</h3>
-                        <p class="text-xs text-slate-500">賓果連線完成後，引導學員檢視尚未圈選的格子並省察事奉態度</p>
-                    </div>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm text-slate-700">
-                    <div class="bg-cream-50 p-4 rounded-2xl border border-cream-200 space-y-1.5">
-                        <span class="font-black text-academy-navy block"><i class="fa-solid fa-1 text-goldaccent-600 mr-1"></i> 反思問題一</span>
-                        <p class="leading-relaxed">在賓果填寫與對獎過程中，哪一類主題（聖工項目、動機、預備）對你來說最容易想到？哪一類需要更多思考？</p>
-                    </div>
-                    <div class="bg-cream-50 p-4 rounded-2xl border border-cream-200 space-y-1.5">
-                        <span class="font-black text-academy-navy block"><i class="fa-solid fa-2 text-goldaccent-600 mr-1"></i> 反思問題二</span>
-                        <p class="leading-relaxed">有哪些答案是自己未曾想過，而其他組員或老師抽出來的？平時做聖工遇到困難時，記得找老師或屬靈同伴討論並交託禱告。</p>
-                    </div>
-                    <div class="bg-goldaccent-100/60 p-4 rounded-2xl border border-goldaccent-200 space-y-1.5">
-                        <span class="font-black text-academy-navy block"><i class="fa-solid fa-book-open text-goldaccent-600 mr-1"></i> 勉勵金句（林前十五58；彼前四10）</span>
-                        <p class="leading-relaxed font-serif-title text-academy-dark">「務要堅固，不可搖動，常常竭力多做主工；因為知道，你們的勞苦在主裡面不是徒然的。」</p>
-                    </div>
+                <div class="pt-3 border-t border-cream-200 text-[11px] text-slate-400 text-center">
+                    目前籤筒共計 <span id="totalPoolCountSub">26</span> 個項目 · 支援隨時點擊核對
                 </div>
             </div>
         </section>
 
     </main>
+
+    <!-- =====================================================================
+         彈窗 0：課堂分享 QR Code 放大彈窗（內建純前端 QR Code 繪製器）
+         ===================================================================== -->
+    <div id="qrCodeModal" class="fixed inset-0 bg-academy-dark/80 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4" onclick="closeQrModal()">
+        <div class="bg-cream-50 border-4 border-goldaccent-500 rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl space-y-4 text-center" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between border-b border-cream-200 pb-3">
+                <div class="flex items-center gap-2 text-left">
+                    <div class="w-9 h-9 rounded-xl bg-academy-navy text-goldaccent-200 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-qrcode text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-serif-title font-bold text-lg text-academy-navy">課堂分享 QR Code</h3>
+                        <p class="text-[11px] text-slate-500">請學員打開手機相機掃描即可進入填寫賓果盤</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeQrModal()" class="w-8 h-8 rounded-full bg-cream-200 hover:bg-cream-300 text-academy-navy flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- 高解析度 QR Code 畫布展示框 -->
+            <div class="bg-white p-4 sm:p-5 rounded-2xl border-2 border-cream-300 shadow-inner inline-flex flex-col items-center justify-center mx-auto">
+                <canvas id="qrCanvas" width="260" height="260" class="w-56 h-56 sm:w-64 sm:h-64 block"></canvas>
+                <span class="text-[11px] font-bold text-slate-400 mt-2">支援 iOS / Android 手機相機直接掃描</span>
+            </div>
+
+            <!-- 網址檢視與手動貼上調整區 -->
+            <div class="text-left space-y-1.5">
+                <label for="qrUrlInput" class="block text-xs font-bold text-slate-600">
+                    <i class="fa-solid fa-link text-goldaccent-600 mr-1"></i> 目標網頁網址（自動抓取目前網址，亦可手動貼上修改）：
+                </label>
+                <div class="flex gap-1.5">
+                    <input type="text" id="qrUrlInput" placeholder="https://你的帳號.github.io/專案名稱/" class="flex-grow px-3 py-2 rounded-xl border border-cream-300 bg-white text-xs font-mono text-academy-navy focus:outline-none focus:border-academy-navy">
+                    <button type="button" onclick="regenerateQrFromInput()" class="px-3 py-2 rounded-xl bg-academy-navy hover:bg-academy-light text-white text-xs font-bold shrink-0 transition">
+                        更新
+                    </button>
+                </div>
+            </div>
+
+            <!-- 複製網址與下載圖片按鈕 -->
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <button type="button" onclick="copyQrUrl()" id="copyQrUrlBtn" class="py-2.5 px-3 rounded-xl bg-cream-200 hover:bg-cream-300 text-academy-navy font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+                    <i class="fa-regular fa-copy"></i>
+                    <span>複製網址</span>
+                </button>
+                <button type="button" onclick="downloadQrPng()" class="py-2.5 px-3 rounded-xl bg-goldaccent-500 hover:bg-goldaccent-600 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow transition">
+                    <i class="fa-solid fa-download"></i>
+                    <span>下載 QR 圖檔</span>
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- =====================================================================
          彈窗 1：主題經文彈窗（點擊頂部「主題經文」按鈕開啟）
@@ -782,24 +761,472 @@
         }
 
         function switchAppMode(mode) {
-            const studentView = document.getElementById('view-student');
-            const teacherView = document.getElementById('view-teacher');
-            const btnStudent = document.getElementById('modeBtn-student');
-            const btnTeacher = document.getElementById('modeBtn-teacher');
+            const studentSec = document.getElementById('studentModeSection');
+            const teacherSec = document.getElementById('teacherModeSection');
+            const studentBtn = document.getElementById('modeBtn-student');
+            const teacherBtn = document.getElementById('modeBtn-teacher');
+
+            const activeBtnClass = 'py-2.5 px-3 sm:px-5 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition shadow-md bg-goldaccent-500 text-white border-2 border-goldaccent-200';
+            const inactiveBtnClass = 'py-2.5 px-3 sm:px-5 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition bg-academy-dark hover:bg-academy-light text-cream-100 border-2 border-white/15';
 
             if (mode === 'student') {
-                studentView.classList.remove('hidden');
-                teacherView.classList.add('hidden');
-                btnStudent.className = 'py-2.5 px-3 sm:px-5 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition shadow-md bg-goldaccent-500 text-white border-2 border-goldaccent-200';
-                btnTeacher.className = 'py-2.5 px-3 sm:px-5 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition bg-academy-dark hover:bg-academy-light text-cream-100 border-2 border-white/15';
-                renderStudentView();
+                studentSec.classList.remove('hidden');
+                teacherSec.classList.add('hidden');
+                studentBtn.className = activeBtnClass;
+                teacherBtn.className = inactiveBtnClass;
             } else {
-                studentView.classList.add('hidden');
-                teacherView.classList.remove('hidden');
-                btnTeacher.className = 'py-2.5 px-3 sm:px-5 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition shadow-md bg-goldaccent-500 text-white border-2 border-goldaccent-200';
-                btnStudent.className = 'py-2.5 px-3 sm:px-5 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition bg-academy-dark hover:bg-academy-light text-cream-100 border-2 border-white/15';
-                renderTeacherChecklist();
+                studentSec.classList.add('hidden');
+                teacherSec.classList.remove('hidden');
+                teacherBtn.className = activeBtnClass;
+                studentBtn.className = inactiveBtnClass;
             }
+        }
+
+        // =====================================================================
+        // 純前端離線 QR Code 生成器（標準 QR Model 2 編碼器，支援任意 URL）
+        // =====================================================================
+        const QRCodeEngine = (function() {
+            const EXP = new Array(256);
+            const LOG = new Array(256);
+            for (let i = 0; i < 8; i++) EXP[i] = 1 << i;
+            for (let i = 8; i < 256; i++) EXP[i] = EXP[i - 4] ^ EXP[i - 5] ^ EXP[i - 6] ^ EXP[i - 8];
+            for (let i = 0; i < 255; i++) LOG[EXP[i]] = i;
+
+            function glog(n) {
+                if (n < 1) throw new Error('glog(' + n + ')');
+                return LOG[n];
+            }
+            function gexp(n) {
+                while (n < 0) n += 255;
+                while (n >= 256) n -= 255;
+                return EXP[n];
+            }
+
+            function Poly(num, shift) {
+                let offset = 0;
+                while (offset < num.length && num[offset] === 0) offset++;
+                this.num = new Array(num.length - offset + shift);
+                for (let i = 0; i < num.length - offset; i++) this.num[i] = num[i + offset];
+                for (let i = num.length - offset; i < this.num.length; i++) this.num[i] = 0;
+            }
+            Poly.prototype.get = function(i) { return this.num[i]; };
+            Poly.prototype.getLength = function() { return this.num.length; };
+            Poly.prototype.multiply = function(e) {
+                const num = new Array(this.getLength() + e.getLength() - 1).fill(0);
+                for (let i = 0; i < this.getLength(); i++) {
+                    for (let j = 0; j < e.getLength(); j++) {
+                        num[i + j] ^= gexp(glog(this.get(i)) + glog(e.get(j)));
+                    }
+                }
+                return new Poly(num, 0);
+            };
+            Poly.prototype.mod = function(e) {
+                if (this.getLength() - e.getLength() < 0) return this;
+                const ratio = glog(this.get(0)) - glog(e.get(0));
+                const num = this.num.slice();
+                for (let i = 0; i < e.getLength(); i++) {
+                    num[i] ^= gexp(glog(e.get(i)) + ratio);
+                }
+                return new Poly(num, 0).mod(e);
+            };
+
+            function getErrorCorrectPolynomial(ecLength) {
+                let a = new Poly([1], 0);
+                for (let i = 0; i < ecLength; i++) {
+                    a = a.multiply(new Poly([1, gexp(i)], 0));
+                }
+                return a;
+            }
+
+            // RS Block 規格表（容錯率 M，版本 1 ~ 12，可容納高達 287 bytes）
+            const RS_BLOCK_TABLE_M = [
+                null,
+                [1, 26, 16],
+                [1, 44, 28],
+                [1, 70, 44],
+                [2, 50, 32],
+                [2, 67, 43],
+                [4, 43, 27],
+                [4, 49, 31],
+                [2, 60, 38, 2, 61, 39],
+                [3, 58, 36, 2, 59, 37],
+                [4, 69, 43, 1, 70, 44],
+                [1, 80, 50, 4, 81, 51],
+                [6, 58, 36, 2, 59, 37]
+            ];
+
+            const ALIGNMENT_POS_TABLE = [
+                [], [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34],
+                [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50], [6, 30, 54], [6, 32, 58]
+            ];
+
+            function getRSBlocks(typeNumber) {
+                const table = RS_BLOCK_TABLE_M[typeNumber];
+                const list = [];
+                for (let i = 0; i < table.length; i += 3) {
+                    const count = table[i], totalCount = table[i + 1], dataCount = table[i + 2];
+                    for (let j = 0; j < count; j++) list.push({ totalCount, dataCount });
+                }
+                return list;
+            }
+
+            function getBCHTypeInfo(data) {
+                let d = data << 10;
+                while (getBCHDigit(d) - getBCHDigit(0x537) >= 0) {
+                    d ^= (0x537 << (getBCHDigit(d) - getBCHDigit(0x537)));
+                }
+                return ((data << 10) | d) ^ 0x5412;
+            }
+
+            function getBCHTypeNumber(data) {
+                let d = data << 12;
+                while (getBCHDigit(d) - getBCHDigit(0x1f25) >= 0) {
+                    d ^= (0x1f25 << (getBCHDigit(d) - getBCHDigit(0x1f25)));
+                }
+                return (data << 12) | d;
+            }
+
+            function getBCHDigit(data) {
+                let digit = 0;
+                while (data !== 0) { digit++; data >>>= 1; }
+                return digit;
+            }
+
+            function getMask(maskPattern, i, j) {
+                switch (maskPattern) {
+                    case 0: return (i + j) % 2 === 0;
+                    case 1: return i % 2 === 0;
+                    case 2: return j % 3 === 0;
+                    case 3: return (i + j) % 3 === 0;
+                    case 4: return (Math.floor(i / 2) + Math.floor(j / 3)) % 2 === 0;
+                    case 5: return ((i * j) % 2) + ((i * j) % 3) === 0;
+                    case 6: return (((i * j) % 2) + ((i * j) % 3)) % 2 === 0;
+                    case 7: return (((i * j) % 3) + ((i + j) % 2)) % 2 === 0;
+                    default: return false;
+                }
+            }
+
+            function encodeUTF8(str) {
+                const out = [];
+                for (let i = 0; i < str.length; i++) {
+                    let c = str.charCodeAt(i);
+                    if (c < 0x80) out.push(c);
+                    else if (c < 0x800) {
+                        out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
+                    } else if (c < 0xd800 || c >= 0xe000) {
+                        out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+                    } else {
+                        i++;
+                        c = 0x10000 + (((c & 0x3ff) << 10) | (str.charCodeAt(i) & 0x3ff));
+                        out.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 0x3f), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+                    }
+                }
+                return out;
+            }
+
+            function createData(typeNumber, rsBlocks, bytes) {
+                const buffer = [];
+                let bitLength = 0;
+                function put(num, length) {
+                    for (let i = 0; i < length; i++) {
+                        const bit = ((num >>> (length - i - 1)) & 1) === 1;
+                        const bufIndex = Math.floor(bitLength / 8);
+                        if (buffer.length <= bufIndex) buffer.push(0);
+                        if (bit) buffer[bufIndex] |= (0x80 >>> (bitLength % 8));
+                        bitLength++;
+                    }
+                }
+
+                put(4, 4); // 8-bit byte mode
+                put(bytes.length, typeNumber >= 10 ? 16 : 8);
+                for (let i = 0; i < bytes.length; i++) put(bytes[i], 8);
+
+                let totalDataCount = 0;
+                for (let i = 0; i < rsBlocks.length; i++) totalDataCount += rsBlocks[i].dataCount;
+
+                if (bitLength + 4 <= totalDataCount * 8) put(0, 4);
+                while (bitLength % 8 !== 0) put(0, 1);
+
+                let padToggle = true;
+                while (buffer.length < totalDataCount) {
+                    put(padToggle ? 0xec : 0x11, 8);
+                    padToggle = !padToggle;
+                }
+
+                let offset = 0;
+                let maxDcCount = 0;
+                let maxEcCount = 0;
+                const dcdata = new Array(rsBlocks.length);
+                const ecdata = new Array(rsBlocks.length);
+
+                for (let r = 0; r < rsBlocks.length; r++) {
+                    const dcCount = rsBlocks[r].dataCount;
+                    const ecCount = rsBlocks[r].totalCount - dcCount;
+                    maxDcCount = Math.max(maxDcCount, dcCount);
+                    maxEcCount = Math.max(maxEcCount, ecCount);
+
+                    dcdata[r] = new Array(dcCount);
+                    for (let i = 0; i < dcdata[r].length; i++) dcdata[r][i] = 0xff & buffer[i + offset];
+                    offset += dcCount;
+
+                    const rsPoly = getErrorCorrectPolynomial(ecCount);
+                    const rawPoly = new Poly(dcdata[r], rsPoly.getLength() - 1);
+                    const modPoly = rawPoly.mod(rsPoly);
+                    ecdata[r] = new Array(rsPoly.getLength() - 1);
+                    for (let i = 0; i < ecdata[r].length; i++) {
+                        const modIndex = i + modPoly.getLength() - ecdata[r].length;
+                        ecdata[r][i] = (modIndex >= 0) ? modPoly.get(modIndex) : 0;
+                    }
+                }
+
+                const data = [];
+                for (let i = 0; i < maxDcCount; i++) {
+                    for (let r = 0; r < rsBlocks.length; r++) {
+                        if (i < dcdata[r].length) data.push(dcdata[r][i]);
+                    }
+                }
+                for (let i = 0; i < maxEcCount; i++) {
+                    for (let r = 0; r < rsBlocks.length; r++) {
+                        if (i < ecdata[r].length) data.push(ecdata[r][i]);
+                    }
+                }
+                return data;
+            }
+
+            function buildMatrix(text) {
+                const bytes = encodeUTF8(text);
+                let typeNumber = 1;
+                for (; typeNumber <= 12; typeNumber++) {
+                    const rsBlocks = getRSBlocks(typeNumber);
+                    let totalDataCount = 0;
+                    for (let i = 0; i < rsBlocks.length; i++) totalDataCount += rsBlocks[i].dataCount;
+                    const headerBytes = typeNumber >= 10 ? 3 : 2;
+                    if (bytes.length + headerBytes <= totalDataCount) break;
+                }
+                if (typeNumber > 12) typeNumber = 12;
+
+                const rsBlocks = getRSBlocks(typeNumber);
+                const data = createData(typeNumber, rsBlocks, bytes);
+                const moduleCount = typeNumber * 4 + 17;
+
+                let bestMask = 0;
+                let minLostPoint = Infinity;
+                let bestModules = null;
+
+                for (let maskPattern = 0; maskPattern < 8; maskPattern++) {
+                    const modules = Array.from({ length: moduleCount }, () => new Array(moduleCount).fill(null));
+
+                    function setupPositionProbePattern(row, col) {
+                        for (let r = -1; r <= 7; r++) {
+                            if (row + r <= -1 || moduleCount <= row + r) continue;
+                            for (let c = -1; c <= 7; c++) {
+                                if (col + c <= -1 || moduleCount <= col + c) continue;
+                                if ((0 <= r && r <= 6 && (c === 0 || c === 6)) ||
+                                    (0 <= c && c <= 6 && (r === 0 || r === 6)) ||
+                                    (2 <= r && r <= 4 && 2 <= c && c <= 4)) {
+                                    modules[row + r][col + c] = true;
+                                } else {
+                                    modules[row + r][col + c] = false;
+                                }
+                            }
+                        }
+                    }
+
+                    setupPositionProbePattern(0, 0);
+                    setupPositionProbePattern(moduleCount - 7, 0);
+                    setupPositionProbePattern(0, moduleCount - 7);
+
+                    const pos = ALIGNMENT_POS_TABLE[typeNumber];
+                    for (let i = 0; i < pos.length; i++) {
+                        for (let j = 0; j < pos.length; j++) {
+                            const row = pos[i], col = pos[j];
+                            if (modules[row][col] !== null) continue;
+                            for (let r = -2; r <= 2; r++) {
+                                for (let c = -2; c <= 2; c++) {
+                                    modules[row + r][col + c] = (r === -2 || r === 2 || c === -2 || c === 2 || (r === 0 && c === 0));
+                                }
+                            }
+                        }
+                    }
+
+                    for (let r = 8; r < moduleCount - 8; r++) {
+                        if (modules[r][6] === null) modules[r][6] = (r % 2 === 0);
+                    }
+                    for (let c = 8; c < moduleCount - 8; c++) {
+                        if (modules[6][c] === null) modules[6][c] = (c % 2 === 0);
+                    }
+
+                    const formatBits = getBCHTypeInfo((0 << 3) | maskPattern); // ErrorLevel M = 0
+                    for (let i = 0; i < 15; i++) {
+                        const mod = ((formatBits >> i) & 1) === 1;
+                        if (i < 6) modules[i][8] = mod;
+                        else if (i < 8) modules[i + 1][8] = mod;
+                        else modules[moduleCount - 15 + i][8] = mod;
+
+                        if (i < 8) modules[8][moduleCount - i - 1] = mod;
+                        else if (i < 9) modules[8][15 - i - 1 + 1] = mod;
+                        else modules[8][15 - i - 1] = mod;
+                    }
+                    modules[moduleCount - 8][8] = true;
+
+                    if (typeNumber >= 7) {
+                        const versionBits = getBCHTypeNumber(typeNumber);
+                        for (let i = 0; i < 18; i++) {
+                            const mod = ((versionBits >> i) & 1) === 1;
+                            modules[Math.floor(i / 3)][i % 3 + moduleCount - 8 - 3] = mod;
+                            modules[i % 3 + moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+                        }
+                    }
+
+                    let inc = -1;
+                    let row = moduleCount - 1;
+                    let bitIndex = 7;
+                    let byteIndex = 0;
+
+                    for (let col = moduleCount - 1; col > 0; col -= 2) {
+                        if (col === 6) col--;
+                        while (true) {
+                            for (let c = 0; c < 2; c++) {
+                                if (modules[row][col - c] === null) {
+                                    let dark = false;
+                                    if (byteIndex < data.length) {
+                                        dark = (((data[byteIndex] >>> bitIndex) & 1) === 1);
+                                    }
+                                    if (getMask(maskPattern, row, col - c)) dark = !dark;
+                                    modules[row][col - c] = dark;
+                                    bitIndex--;
+                                    if (bitIndex === -1) {
+                                        byteIndex++;
+                                        bitIndex = 7;
+                                    }
+                                }
+                            }
+                            row += inc;
+                            if (row < 0 || moduleCount <= row) {
+                                row -= inc;
+                                inc = -inc;
+                                break;
+                            }
+                        }
+                    }
+
+                    let lostPoint = 0;
+                    for (let r = 0; r < moduleCount; r++) {
+                        for (let c = 0; c < moduleCount; c++) {
+                            let sameCount = 0;
+                            const dark = modules[r][c];
+                            for (let dr = -1; dr <= 1; dr++) {
+                                if (r + dr < 0 || moduleCount <= r + dr) continue;
+                                for (let dc = -1; dc <= 1; dc++) {
+                                    if (c + dc < 0 || moduleCount <= c + dc) continue;
+                                    if (dr === 0 && dc === 0) continue;
+                                    if (dark === modules[r + dr][c + dc]) sameCount++;
+                                }
+                            }
+                            if (sameCount > 5) lostPoint += (3 + sameCount - 5);
+                        }
+                    }
+
+                    if (lostPoint < minLostPoint) {
+                        minLostPoint = lostPoint;
+                        bestMask = maskPattern;
+                        bestModules = modules;
+                    }
+                }
+
+                return bestModules;
+            }
+
+            return {
+                drawToCanvas: function(canvas, text) {
+                    const modules = buildMatrix(text);
+                    const count = modules.length;
+                    const quietZone = 3;
+                    const totalModules = count + quietZone * 2;
+                    const size = 520;
+                    canvas.width = size;
+                    canvas.height = size;
+                    const ctx = canvas.getContext('2d');
+
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fillRect(0, 0, size, size);
+
+                    const tileSize = size / totalModules;
+                    ctx.fillStyle = '#0F2942';
+                    for (let r = 0; r < count; r++) {
+                        for (let c = 0; c < count; c++) {
+                            if (modules[r][c]) {
+                                const x = Math.floor((c + quietZone) * tileSize);
+                                const y = Math.floor((r + quietZone) * tileSize);
+                                const w = Math.ceil((c + quietZone + 1) * tileSize) - x;
+                                const h = Math.ceil((r + quietZone + 1) * tileSize) - y;
+                                ctx.fillRect(x, y, w, h);
+                            }
+                        }
+                    }
+                }
+            };
+        })();
+
+        function openQrModal() {
+            const inputEl = document.getElementById('qrUrlInput');
+            const currentUrl = window.location.href;
+            if (!inputEl.value.trim()) {
+                inputEl.value = currentUrl;
+            }
+            const canvas = document.getElementById('qrCanvas');
+            QRCodeEngine.drawToCanvas(canvas, inputEl.value.trim() || currentUrl);
+            document.getElementById('qrCodeModal').classList.remove('hidden');
+        }
+
+        function closeQrModal() {
+            document.getElementById('qrCodeModal').classList.add('hidden');
+        }
+
+        function regenerateQrFromInput() {
+            const inputEl = document.getElementById('qrUrlInput');
+            const val = inputEl.value.trim();
+            if (!val) {
+                openAlertDialog('請輸入網址', '請輸入有效的網址（例如 https://你的帳號.github.io/專案名稱/）再按更新！');
+                return;
+            }
+            const canvas = document.getElementById('qrCanvas');
+            QRCodeEngine.drawToCanvas(canvas, val);
+            playStampSound(true);
+        }
+
+        document.getElementById('qrUrlInput').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                regenerateQrFromInput();
+            }
+        });
+
+        function copyQrUrl() {
+            const inputEl = document.getElementById('qrUrlInput');
+            const textToCopy = inputEl.value.trim() || window.location.href;
+            inputEl.value = textToCopy;
+            inputEl.select();
+            inputEl.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                const btn = document.getElementById('copyQrUrlBtn');
+                const originalHtml = btn.innerHTML;
+                btn.innerHTML = '<i class="fa-solid fa-check text-emerald-700"></i><span>已複製網址！</span>';
+                playStampSound(true);
+                setTimeout(() => {
+                    btn.innerHTML = originalHtml;
+                }, 1800);
+            } catch (e) {}
+        }
+
+        function downloadQrPng() {
+            const canvas = document.getElementById('qrCanvas');
+            const link = document.createElement('a');
+            link.download = '聖工的預備_賓果QRCode.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            playStampSound(true);
         }
 
         // =====================================================================
