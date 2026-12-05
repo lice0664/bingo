@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第1課：聖工的預備｜線上互動賓果</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts: Noto Serif TC & Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+    <!-- 引入 FontAwesome 圖示庫 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: {
+                            50: '#FAF8F5',
+                            100: '#F3EFE8',
+                            200: '#E7E0D2',
+                            300: '#D5CBB8',
+                        },
+                        academy: {
+                            navy: '#1E3A5F',
+                            dark: '#142842',
+                            light: '#2B5284',
+                        },
+                        goldaccent: {
+                            500: '#D97706',
+                            600: '#B45309',
+                            100: '#FEF3C7',
+                            200: '#FDE68A',
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['"Noto Serif TC"', 'serif'],
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FAF8F5;
+            color: #1E293B;
+            font-family: 'Noto Sans TC', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .font-serif-title {
+            font-family: 'Noto Serif TC', serif;
+        }
+
+        /* 賓果格子與印章動畫 */
+        .bingo-cell {
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            user-select: none;
+        }
+        .bingo-cell:active {
+            transform: scale(0.95);
+        }
+        .stamp-mark {
+            animation: stampPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        @keyframes stampPop {
+            0% { transform: scale(2.2) rotate(-25deg); opacity: 0; }
+            70% { transform: scale(0.9) rotate(-10deg); opacity: 0.95; }
+            100% { transform: scale(1) rotate(-12deg); opacity: 0.92; }
+        }
+
+        /* 連線高亮呼吸光暈 */
+        .line-winner {
+            box-shadow: 0 0 0 3px #D97706, 0 8px 20px rgba(217, 119, 6, 0.35) !important;
+            z-index: 10;
+        }
+
+        /* 抽籤跳動動畫 */
+        @keyframes slotBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        .drawing-pulse {
+            animation: slotBounce 0.14s infinite;
+        }
+
+        /* 自訂捲軸 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F3EFE8;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- =====================================================================
+         頂部導覽與雙模式切換區
+         ===================================================================== -->
+    <header class="bg-academy-navy text-white shadow-lg sticky top-0 z-40 border-b-4 border-goldaccent-500">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <!-- 課程標題 -->
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-goldaccent-500 text-white flex items-center justify-center shadow-inner shrink-0">
+                        <i class="fa-solid fa-table-cells text-xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-[11px] sm:text-xs text-goldaccent-200 font-bold tracking-wider block">真耶穌教會國中班 • 第1學年第2季共習課</span>
+                        <h1 class="text-base sm:text-xl font-serif-title font-black tracking-wide">第1課：聖工的預備｜線上互動賓果</h1>
+                    </div>
+                </div>
+
+                <!-- 右側工具按鈕：主題經文提示 & 音效開關 -->
+                <div class="flex items-center gap-2">
+                    <button onclick="toggleScriptureDrawer()" class="px-3 py-1.5 rounded-xl bg-academy-light hover:bg-goldaccent-500 text-white text-xs sm:text-sm font-bold transition flex items-center gap-1.5 border border-white/20">
+                        <i class="fa-solid fa-book-bible text-goldaccent-200"></i>
+                        <span>主題經文</span>
+                    </button>
+                    <button onclick="toggleMute()" id="soundToggleBtn" class="w-9 h-9 rounded-xl bg-academy-dark hover:bg-academy-light text-goldaccent-200 flex items-center justify-center border border-white/20 transition" title="切換音效">
+                        <i id="soundIcon" class="fa-solid fa-volume-high"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 主題經文折疊抽屜 -->
+            <div id="scriptureDrawer" class="hidden mt-3 bg-academy-dark/95 border border-goldaccent-500/50 rounded-2xl p-4 text-sm space-y-3">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div class="bg-academy-navy/90 p-3.5 rounded-xl border-l-4 border-goldaccent-500">
+                        <span class="text-xs font-bold text-goldaccent-200 block mb-1">主題經文一（哥林多前書 15:58）</span>
+                        <p class="font-serif-title text-cream-50 leading-relaxed">「所以，我親愛的弟兄們，你們務要堅固，不可搖動，常常竭力多做主工；因為知道，你們的勞苦在主裡面不是徒然的。」</p>
+                    </div>
+                    <div class="bg-academy-navy/90 p-3.5 rounded-xl border-l-4 border-emerald-500">
+                        <span class="text-xs font-bold text-emerald-300 block mb-1">主題經文二（彼得前書 4:10）</span>
+                        <p class="font-serif-title text-cream-50 leading-relaxed">「各人要照所得的恩賜彼此服事，作神百般恩賜的好管家。」</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-cream-200 pt-1">
+                    <span><i class="fa-solid fa-bullseye text-goldaccent-500 mr-1"></i> <strong>教學目標：</strong>建立學員正確的事奉態度，認識國中班可參與的聖工、服事動機與事前預備。</span>
+                    <span><i class="fa-solid fa-link text-goldaccent-500 mr-1"></i> <strong>配合崇拜課：</strong>神的預備——摩西</span>
+                </div>
+            </div>
+
+            <!-- 雙模式切換標籤 -->
+            <div class="grid grid-cols-2 gap-2 sm:gap-4 mt-3">
+                <button onclick="switchAppMode('student')" id="modeBtn-student" class="py-2.5 px-3 sm:px-5 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition shadow-md bg-goldaccent-500 text-white border-2 border-goldaccent-200">
+                    <i class="fa-solid fa-mobile-screen-button text-lg"></i>
+                    <span>學員賓果卡<span class="hidden sm:inline">（手機端）</span></span>
+                </button>
+                <button onclick="switchAppMode('teacher')" id="modeBtn-teacher" class="py-2.5 px-3 sm:px-5 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition bg-academy-dark hover:bg-academy-light text-cream-100 border-2 border-white/15">
+                    <i class="fa-solid fa-chalkboard-user text-lg"></i>
+                    <span>教員抽籤機<span class="hidden sm:inline">（大螢幕投影）</span></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         主要內容區域
+         ===================================================================== -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-7">
+
+        <!-- =================================================================
+             模式一：【學員賓果卡（手機端）】
+             ================================================================= -->
+        <section id="view-student" class="max-w-xl mx-auto space-y-4">
+            
+            <!-- 階段狀態指示與快捷工具列 -->
+            <div class="bg-white border border-cream-300 rounded-2xl p-4 shadow-sm space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <!-- 階段徽章 -->
+                    <div id="phaseBadgeContainer" class="flex items-center gap-2">
+                        <span id="phaseStepIcon" class="w-7 h-7 rounded-full bg-goldaccent-500 text-white font-black text-xs flex items-center justify-center">1</span>
+                        <div>
+                            <h2 id="phaseTitleText" class="font-serif-title font-bold text-academy-navy text-sm sm:text-base">階段一：填寫專屬賓果盤</h2>
+                            <p id="phaseSubText" class="text-[11px] sm:text-xs text-slate-500">已填寫 <strong id="filledCountText" class="text-academy-navy">0</strong> / 16 格（點擊格子可打字或選詞）</p>
+                        </div>
+                    </div>
+
+                    <!-- 右側操作按鈕組 -->
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="handleAutoRandomFill()" id="btnRandomFill" class="px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs border border-blue-200 flex items-center gap-1 transition">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span>一鍵隨機填入</span>
+                        </button>
+                        <button onclick="confirmClearBoard()" id="btnClearBoard" class="px-2.5 py-1.5 rounded-xl bg-cream-100 hover:bg-cream-200 text-slate-700 font-bold text-xs border border-cream-300 flex items-center gap-1 transition">
+                            <i class="fa-solid fa-eraser"></i>
+                            <span>清空重填</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 對獎模式專屬狀態列（進入鎖定對獎模式時顯示） -->
+                <div id="playModeStatsBar" class="hidden pt-3 border-t border-cream-200 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-academy-navy text-white px-3.5 py-1.5 rounded-xl text-center">
+                            <span class="text-[10px] font-bold block text-goldaccent-200">目前連線數</span>
+                            <span id="lineCountDisplay" class="text-xl font-black">0</span>
+                            <span class="text-xs font-bold">條</span>
+                        </div>
+                        <div>
+                            <label class="text-[11px] font-bold text-slate-500 block mb-0.5">過關目標線數：</label>
+                            <div class="inline-flex rounded-lg bg-cream-100 p-0.5 border border-cream-300">
+                                <button onclick="setTargetLines(1)" class="target-btn px-2 py-0.5 rounded-md text-xs font-bold transition" data-lines="1">1 條</button>
+                                <button onclick="setTargetLines(2)" class="target-btn px-2 py-0.5 rounded-md text-xs font-bold bg-academy-navy text-white transition" data-lines="2">2 條</button>
+                                <button onclick="setTargetLines(3)" class="target-btn px-2 py-0.5 rounded-md text-xs font-bold transition" data-lines="3">3 條</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="unlockToEditMode()" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-xs border border-amber-300 flex items-center gap-1 transition">
+                        <i class="fa-solid fa-unlock"></i>
+                        <span>返回修改格子</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 三大主題色系圖例 -->
+            <div class="flex flex-wrap items-center justify-center gap-2 text-xs font-bold">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#EFF6FF] text-[#1D4ED8] border border-[#93C5FD]">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#1D4ED8]"></span> A. 可做的聖工 (6格)
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#ECFDF5] text-[#047857] border border-[#6EE7B7]">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#047857]"></span> B. 參與的動機 (5格)
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FFFBEB] text-[#B45309] border border-[#FCD34D]">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#B45309]"></span> C. 事前預備 (5格)
+                </span>
+            </div>
+
+            <!-- 4x4 賓果盤面網格（標準棋盤交錯分布） -->
+            <div class="bg-cream-200/80 p-2.5 sm:p-4 rounded-3xl border-2 border-cream-300 shadow-inner">
+                <div id="bingoGrid" class="grid grid-cols-4 gap-2 sm:gap-3 aspect-square">
+                    <!-- 由 JS 動態渲染 16 個格子 -->
+                </div>
+            </div>
+
+            <!-- 主要階段切換行動按鈕 -->
+            <div id="lockActionContainer">
+                <button onclick="lockAndStartGame()" id="btnLockStart" class="w-full py-3.5 sm:py-4 rounded-2xl bg-academy-navy hover:bg-academy-light text-white font-black text-base sm:text-lg shadow-lg transition flex items-center justify-center gap-2 border-b-4 border-academy-dark">
+                    <i class="fa-solid fa-lock"></i>
+                    <span>鎖定賓果盤，開始連線！</span>
+                </button>
+            </div>
+
+            <!-- 對獎模式底部小工具 -->
+            <div id="playFooterTools" class="hidden flex justify-between items-center text-xs text-slate-500 px-1">
+                <span><i class="fa-solid fa-circle-info text-academy-navy mr-1"></i> 聽到老師抽中或認證你的答案時，點擊格子蓋章</span>
+                <button onclick="clearAllStamps()" class="underline hover:text-academy-navy font-bold">清除印章</button>
+            </div>
+
+            <!-- 課後省察小幫手（折疊區） -->
+            <div class="bg-white border border-cream-300 rounded-2xl overflow-hidden shadow-sm">
+                <button onclick="toggleReflectionPanel()" class="w-full p-4 text-left flex items-center justify-between bg-cream-100/70 hover:bg-cream-100 transition">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-seedling"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-serif-title font-bold text-academy-navy text-sm sm:text-base">課後省察：檢視尚未圈選的格子</h3>
+                            <p class="text-xs text-slate-500">看看還有哪些服事、動機或預備是平時容易忽略的？</p>
+                        </div>
+                    </div>
+                    <i id="reflectionChevron" class="fa-solid fa-chevron-down text-academy-navy transition-transform"></i>
+                </button>
+                <div id="reflectionContent" class="hidden p-4 sm:p-5 border-t border-cream-200 space-y-3">
+                    <div id="unmarkedListContainer" class="flex flex-wrap gap-1.5">
+                        <!-- 動態列出未圈選格子 -->
+                    </div>
+                    <div class="bg-cream-50 p-3.5 rounded-xl border border-cream-200 text-xs sm:text-sm text-slate-700 leading-relaxed space-y-1">
+                        <p class="font-bold text-academy-navy"><i class="fa-solid fa-lightbulb text-goldaccent-500 mr-1"></i> 默想與反思引導：</p>
+                        <p>1. 這些還沒被圈到的項目中，哪一項是你最想從<strong>現在開始操練預備</strong>的？</p>
+                        <p>2. 面對聖工中的困難時，記得找教員或屬靈同伴討論，更要放在禱告中求神帶領！</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- =================================================================
+             模式二：【教員抽籤機（大螢幕投影端）】
+             ================================================================= -->
+        <section id="view-teacher" class="hidden space-y-6">
+            
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- 左欄（7欄寬）：三回合摩西搶答 + 大型抽籤卡片 -->
+                <div class="lg:col-span-7 space-y-6">
+                    
+                    <!-- 1. 三回合崇拜課《摩西》搶答題卡 -->
+                    <div class="bg-white border-2 border-academy-navy/15 rounded-3xl p-5 sm:p-6 shadow-md">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-1 rounded-lg bg-academy-navy text-goldaccent-200 text-xs font-bold">搶答奪抽籤權</span>
+                                <h2 class="font-serif-title font-bold text-lg sm:text-xl text-academy-navy">崇拜課《摩西》搶答題卡</h2>
+                            </div>
+                            <div class="flex gap-1.5">
+                                <button onclick="selectQuizRound(1)" class="round-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-academy-navy text-white transition" data-round="1">第1回合</button>
+                                <button onclick="selectQuizRound(2)" class="round-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-cream-100 text-academy-navy hover:bg-cream-200 transition" data-round="2">第2回合</button>
+                                <button onclick="selectQuizRound(3)" class="round-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-cream-100 text-academy-navy hover:bg-cream-200 transition" data-round="3">第3回合</button>
+                            </div>
+                        </div>
+
+                        <div class="bg-cream-100 border border-cream-300 rounded-2xl p-5 text-center space-y-4">
+                            <p id="quizQuestionText" class="text-xl sm:text-2xl md:text-3xl font-serif-title font-black text-academy-navy leading-snug">
+                                第1回合：「摩西」名字的意思是什麼？
+                            </p>
+                            
+                            <div id="quizAnswerBox" class="hidden bg-emerald-700 text-white rounded-xl p-3.5 text-lg sm:text-xl font-bold shadow-inner">
+                                <i class="fa-solid fa-circle-check mr-1.5 text-goldaccent-200"></i>
+                                <span id="quizAnswerText">解答：因我把他從水裡拉出來（出二10）</span>
+                            </div>
+
+                            <div class="pt-1">
+                                <button onclick="revealQuizAnswer()" id="revealQuizBtn" class="px-5 py-2 rounded-xl bg-goldaccent-500 hover:bg-goldaccent-600 text-white font-bold text-sm shadow transition inline-flex items-center gap-2">
+                                    <i class="fa-solid fa-eye"></i>
+                                    <span>揭曉解答</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. 大型「抽取聖工關鍵詞」拉霸/翻牌卡片 -->
+                    <div class="bg-gradient-to-br from-academy-navy to-academy-dark text-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-goldaccent-500/40 relative overflow-hidden">
+                        <!-- 抽籤類別篩選 -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-6 relative z-10">
+                            <span class="text-xs sm:text-sm font-bold text-goldaccent-200">
+                                <i class="fa-solid fa-filter mr-1"></i> 抽籤篩選：
+                            </span>
+                            <div class="flex flex-wrap gap-1.5">
+                                <button onclick="setDrawFilter('ALL')" class="draw-filter-btn px-3 py-1 rounded-lg text-xs font-bold bg-goldaccent-500 text-white" data-cat="ALL">全部混合 (<span id="filterTotalCount">26</span>)</button>
+                                <button onclick="setDrawFilter('A')" class="draw-filter-btn px-3 py-1 rounded-lg text-xs font-bold bg-white/10 hover:bg-white/20 text-cream-100" data-cat="A">A. 可做的聖工</button>
+                                <button onclick="setDrawFilter('B')" class="draw-filter-btn px-3 py-1 rounded-lg text-xs font-bold bg-white/10 hover:bg-white/20 text-cream-100" data-cat="B">B. 參與的動機</button>
+                                <button onclick="setDrawFilter('C')" class="draw-filter-btn px-3 py-1 rounded-lg text-xs font-bold bg-white/10 hover:bg-white/20 text-cream-100" data-cat="C">C. 事前預備</button>
+                            </div>
+                        </div>
+
+                        <!-- 超大字體關鍵詞展示框 -->
+                        <div class="bg-cream-50 text-academy-navy rounded-2xl p-6 sm:p-8 text-center min-h-[220px] flex flex-col items-center justify-center shadow-inner relative z-10 border-4 border-goldaccent-500/30">
+                            <div class="flex flex-wrap items-center justify-center gap-2 mb-3">
+                                <div id="drawnCategoryBadge" class="inline-block px-4 py-1 rounded-full bg-cream-200 text-academy-navy text-xs sm:text-sm font-bold">
+                                    準備開始抽籤
+                                </div>
+                                <span id="drawnCustomTag" class="hidden px-2.5 py-1 rounded-full bg-purple-600 text-white text-xs font-black">
+                                    <i class="fa-solid fa-star mr-1"></i>現場新增
+                                </span>
+                            </div>
+                            <div id="drawnWordDisplay" class="text-3xl sm:text-5xl md:text-6xl font-serif-title font-black tracking-wide text-academy-navy my-2">
+                                請點擊下方按鈕抽籤
+                            </div>
+                            <div id="drawnOrderTag" class="text-xs font-bold text-slate-400 mt-1">
+                                尚未抽出任何關鍵詞
+                            </div>
+                        </div>
+
+                        <!-- 教員引導小提醒 -->
+                        <div class="mt-4 bg-academy-dark/90 border border-goldaccent-500/40 rounded-2xl p-4 text-sm text-cream-100 relative z-10">
+                            <div class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-chalkboard-user text-goldaccent-400 text-lg mt-0.5"></i>
+                                <div>
+                                    <span class="font-bold text-goldaccent-200 block text-xs mb-0.5">教員引導小提醒：</span>
+                                    <p id="teacherTipText" class="leading-relaxed text-xs sm:text-sm">
+                                        若學員自填了「講道領會」等較進階聖工，教員可先肯定學員的志向，並引導從目前能做的「查經分享」或基本預備開始操練！
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 抽取大按鈕 -->
+                        <div class="mt-6 relative z-10">
+                            <button onclick="drawNextWord()" id="drawActionBtn" class="w-full py-4 sm:py-5 rounded-2xl bg-goldaccent-500 hover:bg-goldaccent-600 active:scale-[0.99] text-white font-black text-xl sm:text-2xl shadow-lg transition flex items-center justify-center gap-3 border-b-4 border-goldaccent-600">
+                                <span class="text-2xl sm:text-3xl">🎲</span>
+                                <span>抽取聖工關鍵詞</span>
+                            </button>
+                        </div>
+
+                        <!-- ＋ 現場加籤入筒區塊 -->
+                        <div class="mt-5 pt-5 border-t border-white/15 relative z-10 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs sm:text-sm font-bold text-goldaccent-200 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-plus-circle"></i> ＋ 現場加籤入筒（收集學員自填的創意答案）
+                                </span>
+                                <span class="text-[11px] text-cream-200/80 hidden sm:inline">加入後將混入待抽籤池</span>
+                            </div>
+                            <div class="flex flex-col sm:flex-row gap-2">
+                                <select id="customPoolCatSelect" class="px-3 py-2.5 rounded-xl bg-academy-dark text-cream-50 border border-white/25 text-xs sm:text-sm font-bold focus:outline-none focus:border-goldaccent-400">
+                                    <option value="A">A. 可做的聖工</option>
+                                    <option value="B">B. 參與的動機</option>
+                                    <option value="C">C. 事前預備</option>
+                                </select>
+                                <input type="text" id="customPoolWordInput" maxlength="14" placeholder="輸入學員回答（例：音控操作）..." class="flex-grow px-3.5 py-2.5 rounded-xl bg-white text-academy-navy text-sm font-bold placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-goldaccent-400">
+                                <button onclick="addCustomWordToPool()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shrink-0 shadow transition flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-plus"></i>
+                                    <span>加入籤筒</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右欄（5欄寬）：聖工籤筒核對總表（預設26詞＋現場新增） -->
+                <div class="lg:col-span-5 bg-white border border-cream-300 rounded-3xl p-5 sm:p-6 shadow-md space-y-5">
+                    <div class="flex flex-wrap items-start justify-between gap-2 border-b border-cream-200 pb-3">
+                        <div>
+                            <h3 class="font-serif-title font-bold text-lg text-academy-navy">聖工籤筒核對總表（共 <span id="totalPoolCount">26</span> 詞）</h3>
+                            <p class="text-xs text-slate-500">已抽出：<strong id="drawnProgressCount" class="text-academy-navy">0</strong> / <span id="totalPoolCountSub">26</span>（點擊詞彙可手動標記）</p>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button onclick="confirmClearCustomWords()" id="btnClearCustomWords" class="hidden px-2.5 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 font-bold text-xs border border-purple-200 transition flex items-center gap-1">
+                                <i class="fa-solid fa-trash-can"></i>
+                                <span>清除自訂籤</span>
+                            </button>
+                            <button onclick="confirmResetTeacherBoard()" class="px-2.5 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 font-bold text-xs border border-red-200 transition flex items-center gap-1">
+                                <i class="fa-solid fa-rotate-left"></i>
+                                <span>重置抽籤進度</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 分類 A 清單 -->
+                    <div>
+                        <h4 class="text-xs font-black text-[#1D4ED8] bg-[#EFF6FF] border border-[#93C5FD] px-3 py-1.5 rounded-lg mb-2 flex justify-between">
+                            <span>A. 可做的聖工</span>
+                            <span id="count-cat-A">0/10</span>
+                        </h4>
+                        <div id="checklist-A" class="grid grid-cols-2 gap-1.5 text-xs sm:text-sm"></div>
+                    </div>
+
+                    <!-- 分類 B 清單 -->
+                    <div>
+                        <h4 class="text-xs font-black text-[#047857] bg-[#ECFDF5] border border-[#6EE7B7] px-3 py-1.5 rounded-lg mb-2 flex justify-between">
+                            <span>B. 參與的動機</span>
+                            <span id="count-cat-B">0/8</span>
+                        </h4>
+                        <div id="checklist-B" class="grid grid-cols-2 gap-1.5 text-xs sm:text-sm"></div>
+                    </div>
+
+                    <!-- 分類 C 清單 -->
+                    <div>
+                        <h4 class="text-xs font-black text-[#B45309] bg-[#FFFBEB] border border-[#FCD34D] px-3 py-1.5 rounded-lg mb-2 flex justify-between">
+                            <span>C. 事前預備</span>
+                            <span id="count-cat-C">0/8</span>
+                        </h4>
+                        <div id="checklist-C" class="grid grid-cols-2 gap-1.5 text-xs sm:text-sm"></div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- 教員課後反思與金句引導區 -->
+            <div class="bg-white border border-cream-300 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+                <div class="flex items-center gap-2.5 border-b border-cream-200 pb-3">
+                    <div class="w-9 h-9 rounded-xl bg-academy-navy text-goldaccent-200 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-hands-praying"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-serif-title font-bold text-base sm:text-lg text-academy-navy">活動回顧與悟性禱告引導（教案總結）</h3>
+                        <p class="text-xs text-slate-500">賓果連線完成後，引導學員檢視尚未圈選的格子並省察事奉態度</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm text-slate-700">
+                    <div class="bg-cream-50 p-4 rounded-2xl border border-cream-200 space-y-1.5">
+                        <span class="font-black text-academy-navy block"><i class="fa-solid fa-1 text-goldaccent-600 mr-1"></i> 反思問題一</span>
+                        <p class="leading-relaxed">在賓果填寫與對獎過程中，哪一類主題（聖工項目、動機、預備）對你來說最容易想到？哪一類需要更多思考？</p>
+                    </div>
+                    <div class="bg-cream-50 p-4 rounded-2xl border border-cream-200 space-y-1.5">
+                        <span class="font-black text-academy-navy block"><i class="fa-solid fa-2 text-goldaccent-600 mr-1"></i> 反思問題二</span>
+                        <p class="leading-relaxed">有哪些答案是自己未曾想過，而其他組員或老師抽出來的？平時做聖工遇到困難時，記得找老師或屬靈同伴討論並交託禱告。</p>
+                    </div>
+                    <div class="bg-goldaccent-100/60 p-4 rounded-2xl border border-goldaccent-200 space-y-1.5">
+                        <span class="font-black text-academy-navy block"><i class="fa-solid fa-book-open text-goldaccent-600 mr-1"></i> 勉勵金句（林前十五58；彼前四10）</span>
+                        <p class="leading-relaxed font-serif-title text-academy-dark">「務要堅固，不可搖動，常常竭力多做主工；因為知道，你們的勞苦在主裡面不是徒然的。」</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =====================================================================
+         彈窗 1：學員「空白自填＋詞庫快選」編輯彈窗
+         ===================================================================== -->
+    <div id="cellEditorModal" class="fixed inset-0 bg-academy-dark/75 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4" onclick="closeCellEditor()">
+        <div class="bg-cream-50 border-2 border-academy-navy rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4" onclick="event.stopPropagation()">
+            <!-- 標題列 -->
+            <div class="flex items-start justify-between border-b border-cream-200 pb-3">
+                <div>
+                    <span id="editorCatBadge" class="inline-block text-xs font-black px-2.5 py-1 rounded-full mb-1">A. 可做的聖工</span>
+                    <h3 class="font-serif-title font-bold text-lg sm:text-xl text-academy-navy">填寫第 <span id="editorCellNum">1</span> 格內容</h3>
+                </div>
+                <button onclick="closeCellEditor()" class="w-8 h-8 rounded-full bg-cream-200 hover:bg-cream-300 text-academy-navy flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- 自由打字輸入區 -->
+            <div class="space-y-2">
+                <label for="customCellInput" class="block text-xs font-bold text-slate-600">
+                    <i class="fa-solid fa-keyboard text-goldaccent-600 mr-1"></i> 方式一：自己打字輸入答案（支援同義詞，最多10字）
+                </label>
+                <div class="flex gap-2">
+                    <input type="text" id="customCellInput" maxlength="12" placeholder="輸入你的答案..." class="flex-grow px-3.5 py-2.5 rounded-xl border-2 border-cream-300 focus:border-academy-navy focus:outline-none text-base font-bold text-academy-navy bg-white">
+                    <button onclick="saveCustomInputText()" class="px-4 py-2.5 rounded-xl bg-academy-navy hover:bg-academy-light text-white font-bold text-sm shrink-0 shadow transition">
+                        確定填入
+                    </button>
+                </div>
+            </div>
+
+            <!-- 參考詞庫快選區 -->
+            <div class="space-y-2 pt-2 border-t border-cream-200">
+                <span class="block text-xs font-bold text-slate-600">
+                    <i class="fa-solid fa-hand-pointer text-goldaccent-600 mr-1"></i> 方式二：點擊參考詞庫快速填入（自動排除重複）
+                </span>
+                <div id="editorQuickPickList" class="grid grid-cols-2 gap-2 max-h-56 overflow-y-auto pr-1">
+                    <!-- 動態生成同分類參考詞庫按鈕 -->
+                </div>
+            </div>
+
+            <!-- 清除單格按鈕 -->
+            <div class="pt-2 flex justify-between items-center text-xs">
+                <button onclick="clearSingleCell()" class="text-red-600 hover:underline font-bold flex items-center gap-1">
+                    <i class="fa-solid fa-trash-can"></i> 清空此格
+                </button>
+                <button onclick="closeCellEditor()" class="px-4 py-1.5 rounded-lg bg-cream-200 text-slate-700 font-bold">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         彈窗 2：學員達成 BINGO 慶祝視窗
+         ===================================================================== -->
+    <div id="bingoWinModal" class="fixed inset-0 bg-academy-dark/80 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-cream-50 border-4 border-goldaccent-500 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl text-center relative">
+            <div class="w-16 h-16 rounded-full bg-goldaccent-500 text-white flex items-center justify-center text-3xl mx-auto mb-3 shadow-lg">
+                <i class="fa-solid fa-trophy"></i>
+            </div>
+            <h2 class="text-3xl sm:text-4xl font-serif-title font-black text-academy-navy mb-1">BINGO！達成連線</h2>
+            <p class="text-sm font-bold text-goldaccent-600 mb-4">恭喜你已連成 <span id="winLineCountText" class="text-xl underline">2</span> 條線！</p>
+            
+            <div class="bg-white border border-cream-300 rounded-2xl p-4 text-left mb-5 shadow-inner">
+                <span class="text-xs font-bold text-slate-600 block mb-2">
+                    <i class="fa-solid fa-microphone-lines text-academy-navy mr-1"></i> 請舉手喊出「賓果！」，大聲唸出連成線的內容，並挑其中一格分享意義：
+                </span>
+                <div id="winningWordsList" class="flex flex-wrap gap-1.5">
+                    <!-- 動態填入連線的詞彙標籤 -->
+                </div>
+            </div>
+
+            <button onclick="closeBingoWinModal()" class="w-full py-3.5 rounded-2xl bg-academy-navy hover:bg-academy-light text-white font-bold text-base shadow-md transition">
+                繼續挑戰更多連線！
+            </button>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         彈窗 3：自訂提示與確認對話框（不使用原生 alert / confirm）
+         ===================================================================== -->
+    <div id="customDialogModal" class="fixed inset-0 bg-academy-dark/70 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white border-2 border-cream-300 rounded-2xl max-w-sm w-full p-6 shadow-xl text-center space-y-4">
+            <div id="dialogIconBox" class="w-12 h-12 rounded-full bg-goldaccent-100 text-goldaccent-600 flex items-center justify-center text-xl mx-auto">
+                <i class="fa-solid fa-circle-exclamation"></i>
+            </div>
+            <h4 id="dialogTitle" class="font-serif-title font-bold text-lg text-academy-navy">提示訊息</h4>
+            <p id="dialogMessage" class="text-sm text-slate-600 leading-relaxed">訊息內容</p>
+            <div id="dialogButtons" class="grid grid-cols-2 gap-3 pt-2">
+                <button onclick="closeDialogModal()" id="dialogCancelBtn" class="py-2.5 rounded-xl bg-cream-100 hover:bg-cream-200 text-slate-700 font-bold text-sm">取消</button>
+                <button id="dialogConfirmBtn" class="py-2.5 rounded-xl bg-academy-navy hover:bg-academy-light text-white font-bold text-sm">確定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 頁尾 -->
+    <footer class="bg-academy-navy text-cream-200 py-5 mt-10 text-center text-xs border-t border-goldaccent-500/30">
+        <div class="max-w-7xl mx-auto px-4">
+            <p class="font-serif-title text-cream-50 font-bold mb-1">「所以，我親愛的弟兄們，你們務要堅固，不可搖動，常常竭力多做主工；因為知道，你們的勞苦在主裡面不是徒然的。」（林前十五58）</p>
+            <p class="opacity-75">真耶穌教會國中班共習教案 • 第1課《聖工的預備》互動教學網頁</p>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         核心互動邏輯與題庫資料
+         ===================================================================== -->
+    <script>
+        // 1. 完整 26 題教案題庫與專屬教員引導語
+        const WORD_BANK = [
+            // A. 可做的聖工（10詞）
+            { id: 'A1', cat: 'A', catName: 'A. 可做的聖工', shortCat: '可做的聖工', text: '會前領詩', tip: '會前領詩能幫助會眾預備心敬拜神，平時要多熟悉讚美詩的旋律與拍子喔！' },
+            { id: 'A2', cat: 'A', catName: 'A. 可做的聖工', shortCat: '可做的聖工', text: '聚會記錄', tip: '擔任會議或聚會記錄，需要專心聆聽並練習抓住重點，是很好的文字服事操練。' },
+            { id: 'A3', cat: 'A', catName: 'A. 可做的聖工', shortCat: '可做的聖工', text: '發傳單', tip: '向社區或同學分發福音傳單，需要勇敢與親切的笑容，這也是傳福音的起點！' },
+            { id: 'A4', cat: 'A', catName: 'A. 可做的聖工', shortCat: '可做的聖工', text: '清掃會堂', tip: '打掃會堂與教室看似微小，卻是讓大家能舒適敬拜神的重要幕後服事！' },
+            { id: 'A5', cat: 'A', catName: 'A. 可做的聖工', shortCat: '可做的聖工', text: '司琴', tip: '司琴不只是彈奏樂器，更要透過禱告與會眾的歌聲合一，帶領大家向上帝讚美。' },
+            { id: 'A6', cat: 'A', catName: 'A. 可做的聖工', shortCat: '可做的聖工', text: '帶領慕道者', tip: '主動邀請同學或慕道朋友來教會，並在聚會時陪伴他們翻聖經、唱詩。' },
+            { id: 'A7', cat: 'A', catName: 'A. 可做的聖工', shortCat: '可做的聖工', text: '佈置教室', tip: '特別聚會或靈恩會前協助排椅子、佈置整理會場，展現對神家的愛護與細心。' },
+            { id: 'A8', cat: 'A', catName: 'A. 可做的聖工', shortCat: '可做的聖工', text: '擔任兒教教員', tip: '國中生可以從擔任幼年班助教或講故事開始預備，學習用愛心照顧弟兄姊妹。' },
+            { id: 'A9', cat: 'A', catName: 'A. 可做的聖工', shortCat: '可做的聖工', text: '獻詩', tip: '加入詩班或班級獻詩，用清潔的心與歌聲榮耀神，而不是為了表現自己。' },
+            { id: 'A10', cat: 'A', catName: 'A. 可做的聖工', shortCat: '可做的聖工', text: '愛餐洗碗盤', tip: '安息日愛餐後的收拾與洗碗盤，最能體現不怕髒、甘心服事眾人的僕人心志！' },
+
+            // B. 參與的動機（8詞）
+            { id: 'B1', cat: 'B', catName: 'B. 參與的動機', shortCat: '參與的動機', text: '報答主的恩典', tip: '數算主在我們生活與家庭中的恩典，自然會產生想要回饋、為主做工的心。' },
+            { id: 'B2', cat: 'B', catName: 'B. 參與的動機', shortCat: '參與的動機', text: '愛主愛神', tip: '主耶穌曾三次問彼得「你愛我嗎？」，愛主最真實的表現就是牧養與服事。' },
+            { id: 'B3', cat: 'B', catName: 'B. 參與的動機', shortCat: '參與的動機', text: '為了進天國', tip: '聖經告訴我們要努力進天國，在主裡的勞苦絕不是徒然的，神必記念賞賜！' },
+            { id: 'B4', cat: 'B', catName: 'B. 參與的動機', shortCat: '參與的動機', text: '被聖靈充滿感動', tip: '當我們常禱告被聖靈充滿時，心裡會有從神而來的喜樂與動力去參與服事。' },
+            { id: 'B5', cat: 'B', catName: 'B. 參與的動機', shortCat: '參與的動機', text: '實踐主的話', tip: '聽道更要行道！參與聖工正是把聖經「彼此服事」的教導落實在生活中。' },
+            { id: 'B6', cat: 'B', catName: 'B. 參與的動機', shortCat: '參與的動機', text: '主愛的激勵', tip: '想到主耶穌為我們在十字架上犧牲的大愛，就激勵我們願意獻上自己為主所用。' },
+            { id: 'B7', cat: 'B', catName: 'B. 參與的動機', shortCat: '參與的動機', text: '發揮所得恩賜', tip: '每人都有神賞賜的不同恩賜（彼前四10），不要埋沒它，要拿出來做神的好管家！' },
+            { id: 'B8', cat: 'B', catName: 'B. 參與的動機', shortCat: '參與的動機', text: '出於甘心自願', tip: '神看重的是我們「甘心樂意」的心志，不是出於勉強或應付交差。' },
+
+            // C. 事前預備（8詞）
+            { id: 'C1', cat: 'C', catName: 'C. 事前預備', shortCat: '事前預備', text: '敬虔的心', tip: '服事的是天上至高的真神，無論做哪一項聖工，都要存著敬畏、認真的態度。' },
+            { id: 'C2', cat: 'C', catName: 'C. 事前預備', shortCat: '事前預備', text: '禱告求神幫助', tip: '聖工不是靠自己的聰明才幹，事前務必先跪下來禱告，求神賜下智慧與能力。' },
+            { id: 'C3', cat: 'C', catName: 'C. 事前預備', shortCat: '事前預備', text: '完整的聖工計畫', tip: '凡事預則立！事前規劃好流程、分工與時間表，能讓聖工進行得更有條理。' },
+            { id: 'C4', cat: 'C', catName: 'C. 事前預備', shortCat: '事前預備', text: '先求到聖靈', tip: '聖靈是做聖工最重要的能力來源，還沒求到聖靈的同學要迫切祈求喔！' },
+            { id: 'C5', cat: 'C', catName: 'C. 事前預備', shortCat: '事前預備', text: '向前輩討教', tip: '遇到不熟悉的服事，謙卑請教有經驗的同靈或老師，能少走許多冤枉路。' },
+            { id: 'C6', cat: 'C', catName: 'C. 事前預備', shortCat: '事前預備', text: '準備器材資料', tip: '若要查經分享或帶活動，提前把講義、音響或教具檢查好，展現負責任的態度。' },
+            { id: 'C7', cat: 'C', catName: 'C. 事前預備', shortCat: '事前預備', text: '先做好靈修', tip: '自己先透過讀經、禱告親近神，生命有活水湧流，服事才會有屬靈的力量！' },
+            { id: 'C8', cat: 'C', catName: 'C. 事前預備', shortCat: '事前預備', text: '密切溝通聯繫', tip: '聖工是團隊合作，事前的聯繫確認與彼此體諒，能讓同工之間更加合一。' }
+        ];
+
+        // 4x4 標準棋盤交錯分布設定（確保橫、直、斜線都能均衡跨足三大主題）
+        // 格子 0, 3, 5, 10, 12, 15（共6格）為 A. 可做的聖工
+        // 格子 1, 6, 8, 11, 14（共5格）為 B. 參與的動機
+        // 格子 2, 4, 7, 9, 13（共5格）為 C. 事前預備
+        const BOARD_TEMPLATE = [
+            'A', 'B', 'C', 'A',
+            'C', 'A', 'B', 'C',
+            'B', 'C', 'A', 'B',
+            'A', 'C', 'B', 'A'
+        ];
+
+        const CATEGORY_META = {
+            A: {
+                fullName: 'A. 可做的聖工',
+                shortName: '可做的聖工',
+                bg: 'bg-[#EFF6FF]',
+                border: 'border-[#93C5FD]',
+                text: 'text-[#1D4ED8]',
+                badgeBg: 'bg-[#1D4ED8] text-white'
+            },
+            B: {
+                fullName: 'B. 參與的動機',
+                shortName: '參與的動機',
+                bg: 'bg-[#ECFDF5]',
+                border: 'border-[#6EE7B7]',
+                text: 'text-[#047857]',
+                badgeBg: 'bg-[#047857] text-white'
+            },
+            C: {
+                fullName: 'C. 事前預備',
+                shortName: '事前預備',
+                bg: 'bg-[#FFFBEB]',
+                border: 'border-[#FCD34D]',
+                text: 'text-[#B45309]',
+                badgeBg: 'bg-[#B45309] text-white'
+            }
+        };
+
+        // 崇拜課《摩西》三回合搶答題庫
+        const MOSES_QUIZZES = {
+            1: {
+                q: '第1回合：「摩西」名字的意思是什麼？',
+                a: '解答：因我把他從水裡拉出來（出二10）'
+            },
+            2: {
+                q: '第2回合：摩西在曠野與羊群為伍的日子過了幾年？',
+                a: '解答：40 年（在曠野牧羊磨練心志，預備成為神的工人）'
+            },
+            3: {
+                q: '第3回合：摩西總共幾次拒絕神的呼召？',
+                a: '解答：4 次（出三～四章，雖然軟弱推辭，神仍耐心預備與同在）'
+            }
+        };
+
+        // 4x4 賓果所有 10 條連線索引組合
+        const WINNING_LINES_4X4 = [
+            [0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11], [12, 13, 14, 15],
+            [0, 4, 8, 12], [1, 5, 9, 13], [2, 6, 10, 14], [3, 7, 11, 15],
+            [0, 5, 10, 15], [3, 6, 9, 12]
+        ];
+
+        // 2. Web Audio API 音效引擎（無外部檔案依賴）
+        let isMuted = false;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(freq, type = 'sine', duration = 0.15, delay = 0) {
+            if (isMuted) return;
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+                gain.gain.setValueAtTime(0.14, audioCtx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(audioCtx.currentTime + delay);
+                osc.stop(audioCtx.currentTime + delay + duration);
+            } catch (e) {}
+        }
+
+        function playStampSound(isStamped) {
+            if (isStamped) {
+                playTone(523.25, 'triangle', 0.12, 0);
+                playTone(659.25, 'triangle', 0.18, 0.06);
+            } else {
+                playTone(392.00, 'sine', 0.12, 0);
+            }
+        }
+
+        function playBingoWinSound() {
+            [523.25, 659.25, 783.99, 1046.50].forEach((n, idx) => {
+                playTone(n, 'triangle', 0.28, idx * 0.11);
+            });
+        }
+
+        function playTickSound() {
+            playTone(720 + Math.random() * 180, 'sine', 0.05, 0);
+        }
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            document.getElementById('soundIcon').className = isMuted ? 'fa-solid fa-volume-xmark text-slate-400' : 'fa-solid fa-volume-high';
+        }
+
+        // 3. 頂部導覽切換
+        function toggleScriptureDrawer() {
+            document.getElementById('scriptureDrawer').classList.toggle('hidden');
+        }
+
+        function switchAppMode(mode) {
+            const studentView = document.getElementById('view-student');
+            const teacherView = document.getElementById('view-teacher');
+            const btnStudent = document.getElementById('modeBtn-student');
+            const btnTeacher = document.getElementById('modeBtn-teacher');
+
+            if (mode === 'student') {
+                studentView.classList.remove('hidden');
+                teacherView.classList.add('hidden');
+                btnStudent.className = 'py-2.5 px-3 sm:px-5 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition shadow-md bg-goldaccent-500 text-white border-2 border-goldaccent-200';
+                btnTeacher.className = 'py-2.5 px-3 sm:px-5 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition bg-academy-dark hover:bg-academy-light text-cream-100 border-2 border-white/15';
+            } else {
+                studentView.classList.add('hidden');
+                teacherView.classList.remove('hidden');
+                btnTeacher.className = 'py-2.5 px-3 sm:px-5 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition shadow-md bg-goldaccent-500 text-white border-2 border-goldaccent-200';
+                btnStudent.className = 'py-2.5 px-3 sm:px-5 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition bg-academy-dark hover:bg-academy-light text-cream-100 border-2 border-white/15';
+                renderTeacherChecklist();
+            }
+        }
+
+        // =====================================================================
+        // 模式二：【教員抽籤機（大螢幕投影端）】邏輯（支援現場加籤與 localStorage）
+        // =====================================================================
+        const STORAGE_KEY_TEACHER = 'tjc_jr_lesson1_bingo_teacher_v2';
+        let drawnHistory = [];
+        let customTeacherWords = []; // 老師現場新增的籤項：{ id, cat, catName, shortCat, text, tip, isCustom: true }
+        let currentDrawFilter = 'ALL';
+        let isDrawingAnimation = false;
+
+        function getCombinedPool() {
+            return [...WORD_BANK, ...customTeacherWords];
+        }
+
+        function saveTeacherState() {
+            try {
+                localStorage.setItem(STORAGE_KEY_TEACHER, JSON.stringify({
+                    drawnHistory,
+                    customTeacherWords
+                }));
+            } catch (e) {}
+        }
+
+        function loadTeacherState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_TEACHER);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object') {
+                        if (Array.isArray(parsed.drawnHistory)) drawnHistory = parsed.drawnHistory;
+                        if (Array.isArray(parsed.customTeacherWords)) customTeacherWords = parsed.customTeacherWords;
+                    }
+                }
+            } catch (e) {}
+        }
+
+        // 教員現場加籤入筒
+        function addCustomWordToPool() {
+            const cat = document.getElementById('customPoolCatSelect').value;
+            const inputEl = document.getElementById('customPoolWordInput');
+            const text = inputEl.value.trim();
+
+            if (!text) {
+                openAlertDialog('請輸入關鍵詞', '請先在輸入框輸入現場學員回答的答案，再按「加入籤筒」！');
+                return;
+            }
+
+            const pool = getCombinedPool();
+            const isDup = pool.some(w => w.text.trim() === text);
+            if (isDup) {
+                openAlertDialog('籤筒裡已經有了', `籤筒中已經包含「${text}」囉！可以直接抽籤或在右側總表點擊標記。`);
+                return;
+            }
+
+            const meta = CATEGORY_META[cat];
+            const customTips = {
+                A: '這是現場學員分享的實際服事項目！無論聖工大小，只要存著愛主的心參與，神都必記念。',
+                B: '這是現場學員提出的事奉動機！時常省察並保持純正愛神的心，能讓我們服事得更有喜樂。',
+                C: '這是現場學員想到的事前預備！凡事預則立，加上禱告倚靠神，就能成為合神使用的好工人。'
+            };
+
+            const newItem = {
+                id: 'CUSTOM_' + Date.now(),
+                cat: cat,
+                catName: meta.fullName,
+                shortCat: meta.shortName,
+                text: text,
+                tip: customTips[cat],
+                isCustom: true
+            };
+
+            customTeacherWords.push(newItem);
+            saveTeacherState();
+            inputEl.value = '';
+            playStampSound(true);
+            renderTeacherChecklist();
+        }
+
+        // 支援在教員加籤輸入框按 Enter 直接加入
+        document.getElementById('customPoolWordInput').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                addCustomWordToPool();
+            }
+        });
+
+        // 刪除單一未抽出的現場自訂籤
+        function deleteCustomWord(event, id) {
+            event.stopPropagation();
+            customTeacherWords = customTeacherWords.filter(w => w.id !== id);
+            drawnHistory = drawnHistory.filter(drawnId => drawnId !== id);
+            saveTeacherState();
+            playStampSound(false);
+            renderTeacherChecklist();
+        }
+
+        // 清除所有現場自訂籤
+        function confirmClearCustomWords() {
+            openConfirmDialog(
+                '清除所有現場自訂籤？',
+                '這將會移除所有「現場新增」的自訂關鍵詞（原本教案的 26 個標準關鍵詞會完整保留）。',
+                () => {
+                    const customIds = new Set(customTeacherWords.map(w => w.id));
+                    customTeacherWords = [];
+                    drawnHistory = drawnHistory.filter(id => !customIds.has(id));
+                    saveTeacherState();
+                    renderTeacherChecklist();
+                }
+            );
+        }
+
+        function selectQuizRound(roundNum) {
+            const quiz = MOSES_QUIZZES[roundNum];
+            document.getElementById('quizQuestionText').textContent = quiz.q;
+            document.getElementById('quizAnswerText').textContent = quiz.a;
+            document.getElementById('quizAnswerBox').classList.add('hidden');
+            document.getElementById('revealQuizBtn').classList.remove('hidden');
+
+            document.querySelectorAll('.round-btn').forEach(btn => {
+                if (parseInt(btn.dataset.round) === roundNum) {
+                    btn.className = 'round-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-academy-navy text-white transition';
+                } else {
+                    btn.className = 'round-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-cream-100 text-academy-navy hover:bg-cream-200 transition';
+                }
+            });
+        }
+
+        function revealQuizAnswer() {
+            document.getElementById('quizAnswerBox').classList.remove('hidden');
+            document.getElementById('revealQuizBtn').classList.add('hidden');
+            playStampSound(true);
+        }
+
+        function setDrawFilter(cat) {
+            currentDrawFilter = cat;
+            document.querySelectorAll('.draw-filter-btn').forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.className = 'draw-filter-btn px-3 py-1 rounded-lg text-xs font-bold bg-goldaccent-500 text-white';
+                } else {
+                    btn.className = 'draw-filter-btn px-3 py-1 rounded-lg text-xs font-bold bg-white/10 hover:bg-white/20 text-cream-100';
+                }
+            });
+        }
+
+        function drawNextWord() {
+            if (isDrawingAnimation) return;
+
+            const pool = getCombinedPool();
+            const candidates = pool.filter(w => {
+                const notDrawn = !drawnHistory.includes(w.id);
+                const matchCat = currentDrawFilter === 'ALL' || w.cat === currentDrawFilter;
+                return notDrawn && matchCat;
+            });
+
+            if (candidates.length === 0) {
+                document.getElementById('drawnCategoryBadge').textContent = '抽籤完成';
+                document.getElementById('drawnCustomTag').classList.add('hidden');
+                document.getElementById('drawnWordDisplay').textContent = '此分類題目已全數抽完！';
+                document.getElementById('teacherTipText').textContent = '可切換其他分類繼續抽籤、在下方新增現場學員答案入筒，或點擊右側「重置抽籤進度」重新開始新局。';
+                return;
+            }
+
+            isDrawingAnimation = true;
+            const btn = document.getElementById('drawActionBtn');
+            const wordDisplay = document.getElementById('drawnWordDisplay');
+            const badgeDisplay = document.getElementById('drawnCategoryBadge');
+            const customTag = document.getElementById('drawnCustomTag');
+
+            btn.classList.add('opacity-75');
+            wordDisplay.classList.add('drawing-pulse');
+            customTag.classList.add('hidden');
+
+            let ticks = 0;
+            const maxTicks = 14;
+            const interval = setInterval(() => {
+                const preview = candidates[Math.floor(Math.random() * candidates.length)];
+                wordDisplay.textContent = preview.text;
+                badgeDisplay.textContent = preview.catName;
+                playTickSound();
+                ticks++;
+
+                if (ticks >= maxTicks) {
+                    clearInterval(interval);
+                    finalizeDraw(candidates);
+                }
+            }, 65);
+        }
+
+        function finalizeDraw(candidates) {
+            const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+            drawnHistory.push(chosen.id);
+            saveTeacherState();
+            const orderNum = drawnHistory.length;
+            const totalCount = getCombinedPool().length;
+
+            const wordDisplay = document.getElementById('drawnWordDisplay');
+            const badgeDisplay = document.getElementById('drawnCategoryBadge');
+            const customTag = document.getElementById('drawnCustomTag');
+            const orderTag = document.getElementById('drawnOrderTag');
+            const tipText = document.getElementById('teacherTipText');
+
+            wordDisplay.classList.remove('drawing-pulse');
+            document.getElementById('drawActionBtn').classList.remove('opacity-75');
+
+            badgeDisplay.className = 'inline-block px-4 py-1 rounded-full text-xs sm:text-sm font-black ';
+            if (chosen.cat === 'A') badgeDisplay.className += 'bg-[#1D4ED8] text-white';
+            else if (chosen.cat === 'B') badgeDisplay.className += 'bg-[#047857] text-white';
+            else badgeDisplay.className += 'bg-[#B45309] text-white';
+
+            badgeDisplay.textContent = chosen.catName;
+            if (chosen.isCustom) customTag.classList.remove('hidden');
+            else customTag.classList.add('hidden');
+
+            wordDisplay.textContent = chosen.text;
+            orderTag.textContent = `第 #${orderNum} 順位抽出（總進度 ${orderNum} / ${totalCount}）`;
+            tipText.textContent = chosen.tip;
+
+            playStampSound(true);
+            renderTeacherChecklist();
+            isDrawingAnimation = false;
+        }
+
+        function renderTeacherChecklist() {
+            const pool = getCombinedPool();
+            const totalCount = pool.length;
+
+            document.getElementById('drawnProgressCount').textContent = drawnHistory.length;
+            document.getElementById('totalPoolCount').textContent = totalCount;
+            document.getElementById('totalPoolCountSub').textContent = totalCount;
+            document.getElementById('filterTotalCount').textContent = totalCount;
+
+            // 若有現場新增的自訂籤，顯示「清除自訂籤」按鈕
+            const clearCustomBtn = document.getElementById('btnClearCustomWords');
+            if (customTeacherWords.length > 0) {
+                clearCustomBtn.classList.remove('hidden');
+            } else {
+                clearCustomBtn.classList.add('hidden');
+            }
+
+            ['A', 'B', 'C'].forEach(cat => {
+                const container = document.getElementById(`checklist-${cat}`);
+                const items = pool.filter(w => w.cat === cat);
+                container.innerHTML = '';
+
+                let catDrawnCount = 0;
+                items.forEach(item => {
+                    const orderIdx = drawnHistory.indexOf(item.id);
+                    const isDrawn = orderIdx !== -1;
+                    if (isDrawn) catDrawnCount++;
+
+                    const div = document.createElement('div');
+                    div.onclick = () => toggleManualCheckWord(item.id);
+                    div.title = '點擊可手動標記或取消此關鍵詞';
+                    div.className = `cursor-pointer px-2.5 py-2 rounded-xl border flex items-center justify-between gap-1 transition ${
+                        isDrawn
+                            ? 'bg-goldaccent-500 text-white border-goldaccent-600 font-bold shadow-xs'
+                            : item.isCustom
+                                ? 'bg-purple-50/70 hover:bg-purple-100/70 text-academy-navy border-purple-200'
+                                : 'bg-cream-50 hover:bg-cream-100 text-slate-700 border-cream-200'
+                    }`;
+
+                    div.innerHTML = `
+                        <div class="flex items-center gap-1 min-w-0">
+                            <span class="truncate">${escapeHtml(item.text)}</span>
+                            ${item.isCustom ? `<span class="text-[9px] px-1 py-0.2 rounded font-black shrink-0 ${isDrawn ? 'bg-white/25 text-white' : 'bg-purple-600 text-white'}">新增</span>` : ''}
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            ${isDrawn ? `<span class="text-[10px] bg-academy-navy text-goldaccent-200 px-1.5 py-0.5 rounded-md">#${orderIdx + 1}</span>` : ''}
+                            ${(!isDrawn && item.isCustom) ? `<button type="button" onclick="deleteCustomWord(event, '${item.id}')" title="刪除此自訂籤" class="w-4 h-4 rounded-full bg-purple-200 hover:bg-red-500 hover:text-white text-purple-800 text-[10px] flex items-center justify-center transition">×</button>` : ''}
+                        </div>
+                    `;
+                    container.appendChild(div);
+                });
+
+                document.getElementById(`count-cat-${cat}`).textContent = `${catDrawnCount}/${items.length}`;
+            });
+        }
+
+        function toggleManualCheckWord(id) {
+            const pool = getCombinedPool();
+            const idx = drawnHistory.indexOf(id);
+            if (idx === -1) {
+                drawnHistory.push(id);
+                const item = pool.find(w => w.id === id);
+                if (item) {
+                    const badgeDisplay = document.getElementById('drawnCategoryBadge');
+                    const customTag = document.getElementById('drawnCustomTag');
+                    badgeDisplay.className = 'inline-block px-4 py-1 rounded-full text-xs sm:text-sm font-black ';
+                    if (item.cat === 'A') badgeDisplay.className += 'bg-[#1D4ED8] text-white';
+                    else if (item.cat === 'B') badgeDisplay.className += 'bg-[#047857] text-white';
+                    else badgeDisplay.className += 'bg-[#B45309] text-white';
+
+                    badgeDisplay.textContent = `${item.catName}（教員手動認定）`;
+                    if (item.isCustom) customTag.classList.remove('hidden');
+                    else customTag.classList.add('hidden');
+
+                    document.getElementById('drawnWordDisplay').textContent = item.text;
+                    document.getElementById('drawnOrderTag').textContent = `第 #${drawnHistory.length} 順位標記（總進度 ${drawnHistory.length} / ${pool.length}）`;
+                    document.getElementById('teacherTipText').textContent = item.tip;
+                }
+                playStampSound(true);
+            } else {
+                drawnHistory.splice(idx, 1);
+                playStampSound(false);
+            }
+            saveTeacherState();
+            renderTeacherChecklist();
+        }
+
+        function confirmResetTeacherBoard() {
+            openConfirmDialog(
+                '重置抽籤進度？',
+                '確定要清空目前已抽出的所有聖工關鍵詞與順位紀錄，重新開始新的一局嗎？（現場新增的自訂籤將會保留）',
+                () => {
+                    drawnHistory = [];
+                    saveTeacherState();
+                    document.getElementById('drawnCategoryBadge').className = 'inline-block px-4 py-1 rounded-full bg-cream-200 text-academy-navy text-xs sm:text-sm font-bold';
+                    document.getElementById('drawnCategoryBadge').textContent = '準備開始抽籤';
+                    document.getElementById('drawnCustomTag').classList.add('hidden');
+                    document.getElementById('drawnWordDisplay').textContent = '請點擊下方按鈕抽籤';
+                    document.getElementById('drawnOrderTag').textContent = '尚未抽出任何關鍵詞';
+                    document.getElementById('teacherTipText').textContent = '若學員自填了「講道領會」等較進階聖工，教員可先肯定學員的志向，並引導從目前能做的「查經分享」或基本預備開始操練！';
+                    renderTeacherChecklist();
+                }
+            );
+        }
+
+        // =====================================================================
+        // 通用自訂對話框（取代原生 alert / confirm）與工具函式
+        // =====================================================================
+        let pendingDialogCallback = null;
+
+        function openConfirmDialog(title, message, onConfirm) {
+            document.getElementById('dialogTitle').textContent = title;
+            document.getElementById('dialogMessage').textContent = message;
+            document.getElementById('dialogCancelBtn').classList.remove('hidden');
+            document.getElementById('dialogButtons').className = 'grid grid-cols-2 gap-3 pt-2';
+            pendingDialogCallback = onConfirm;
+            document.getElementById('customDialogModal').classList.remove('hidden');
+        }
+
+        function openAlertDialog(title, message) {
+            document.getElementById('dialogTitle').textContent = title;
+            document.getElementById('dialogMessage').textContent = message;
+            document.getElementById('dialogCancelBtn').classList.add('hidden');
+            document.getElementById('dialogButtons').className = 'grid grid-cols-1 pt-2';
+            pendingDialogCallback = null;
+            document.getElementById('customDialogModal').classList.remove('hidden');
+        }
+
+        function closeDialogModal() {
+            document.getElementById('customDialogModal').classList.add('hidden');
+            pendingDialogCallback = null;
+        }
+
+        document.getElementById('dialogConfirmBtn').onclick = function() {
+            const cb = pendingDialogCallback;
+            closeDialogModal();
+            if (cb) cb();
+        };
+
+        function escapeHtml(str) {
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // 頁面初始化
+        window.addEventListener('DOMContentLoaded', () => {
+            loadStudentState();
+            loadTeacherState();
+            renderStudentView();
+            renderTeacherChecklist();
+        });
+    </script>
+</body>
+</html>
